@@ -42,8 +42,6 @@
     "photoAlt": "Photo of {alias}",
     "age": "age {age}",
     "metaTitle": "{program} {season}{special} cast Instagram",
-    "metaTitleCouples": "{program} {season}{special} cast, Instagram and final couples",
-    "metaTitleAiring": "{program} {season}{special} cast, Instagram and jobs",
     "metaDescription": "Instagram accounts for the {total} cast members of {program} {season}{special}. Only verified accounts are listed, and people with no account are marked as such.",
     "metaDescriptionCast": "{program} {season}{special}: {total} cast members, Instagram found for {found} — {cast} and others.",
     "metaDescriptionCouples": "Instagram accounts for the {total} cast members of {program} {season}{special}, and the final couples ({couples}). Only verified accounts are listed.",

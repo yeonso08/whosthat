@@ -46,7 +46,6 @@ import {
   getAirPeriod,
   getCoverage,
   getEpisodeLength,
-  getFinalCouples,
   getTotals,
   type Episode,
   type Program,
@@ -57,10 +56,10 @@ import {
 export type Schema = Record<string, unknown>;
 
 /**
- * 기수 정보(방송 기간 날짜·최종 커플·넓힌 제목·`TVSeason`)를 시험 중인 기수.
+ * 기수 정보(방송 기간 날짜·최종 커플·`TVSeason`)를 시험 중인 기수.
  * **2026-11-16 부터 나는 솔로 10·11·16·20기에만 켰다** — 나머지는 비교군이라
- * 예전 모양 그대로다. 11월 말에 두 그룹을 `docs/HISTORY.md` §17 의 출처 표와
- * 비교하고(`docs/PROGRESS.md`), 좋으면 이 목록을 지워 전 기수에 연다.
+ * 예전 모양 그대로다. 넓힌 제목은 2026-12-01 에 되돌렸다(`seasonMetaText`) — 지금은
+ * 제목을 뺀 나머지만 시험 중이고, 12월 중순에 다시 본다(`docs/PROGRESS.md`).
  * 결과를 보기 전에 기수를 더하지 말 것 — 비교군이 줄어 비교가 안 된다.
  */
 const SEASON_FACTS_TRIAL: Record<string, readonly string[]> = {
@@ -344,12 +343,11 @@ export function faqSchema(locale: Locale): Schema {
 /**
  * 기수 상세의 제목·설명. 검색 결과 한 칸에 그대로 나간다.
  *
- * **제목이 `출연진 인스타` 에서 넓어졌다**(2026-11-16). `나는솔로 10기` 처럼 기수만
- * 친 검색에서 네이버 AI 브리핑이 누꼬보다 얇은 페이지를 앞에 세웠다 — 브리핑이 답하는
- * 건 방송 기간·출연진·최종 커플인데 제목이 "인스타 페이지" 라고만 말하고 있었다.
- * `인스타` 는 남긴다(그 검색에서는 누꼬가 첫 출처다). 최종 선택이 방송된 기수는
- * 최종 커플을, 방영 중이라 아직 없는 기수는 직업을 세 번째로 말한다. 둘 다 없는
- * 기수(회차별 정리가 없는 솔로지옥)는 예전 제목이다 — 화면에 없는 것을 제목이 약속하지 않는다.
+ * **제목을 넓혔다가 되돌렸다.** 2026-11-16 에 시험 기수만 `출연진 · 인스타 · 최종 커플`
+ * 로 넓혔는데, 2주 뒤 그 네 기수의 네이버 클릭률이 모두 떨어지고(비교군은 모두 올랐다)
+ * 노출만 늘었다 — 더 많은 검색어에 낮은 순위로 걸린 것으로 본다. 2026-12-01 에 제목만
+ * `출연진 인스타` 로 되돌리고 머리글·`TVSeason`·검색 설명의 최종 커플은 남겼다 — 클릭률을
+ * 떨어뜨린 게 제목인지 가리려는 것이다(`docs/HISTORY.md` §17).
  */
 export function seasonMetaText(
   season: Season,
@@ -375,13 +373,8 @@ export function seasonMetaText(
   if (!facts) values.couples = "";
   const couplesShown = facts ? couples : undefined;
 
-  const title = !facts
-    ? dict.metaTitle
-    : getFinalCouples(season)
-      ? dict.metaTitleCouples
-      : season.onAir && cast
-        ? dict.metaTitleAiring
-        : dict.metaTitle;
+  // 제목은 시험 기수도 예전 그대로다(2026-12-01 에 넓힌 제목을 되돌렸다 — 위 주석).
+  const title = dict.metaTitle;
 
   // 직업이 있는 기수는 사이트 소개 대신 누가 나왔는지를 보여 준다 — `formatMetaCast`.
   // 최종 커플이 있으면 그 앞에 둔다: 모바일 검색 결과가 뒤를 자르면 명단이 먼저 잘린다.

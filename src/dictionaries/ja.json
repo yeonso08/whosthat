@@ -42,8 +42,6 @@
     "photoAlt": "{alias}の写真",
     "age": "{age}歳",
     "metaTitle": "{program} {season}{special} 出演者インスタ",
-    "metaTitleCouples": "{program} {season}{special} 出演者・インスタ・最終カップル",
-    "metaTitleAiring": "{program} {season}{special} 出演者・インスタ・職業",
     "metaDescription": "{program} {season}{special} の出演者{total}人のインスタグラムアカウント。確認できたものだけをまとめ、アカウントがない方はないと書いてあります。",
     "metaDescriptionCast": "{program} {season}{special} の出演者{total}人、インスタ{found}人確認 — {cast}など。",
     "metaDescriptionCouples": "{program} {season}{special} の出演者{total}人のインスタグラムアカウントと最終カップル（{couples}）。確認できたものだけをまとめています。",
