@@ -457,7 +457,7 @@ Googlebot UA 로 apex·`/`·`/ko`·기수 상세·robots.txt·sitemap 을 다시
 
 **커뮤니티 질문.** 제목 `직접 조치 없이 10월 3일 하루 만에 검색 노출이 90% 줄었습니다 (nukko.net)`, 카테고리 "크롤링, 색인 생성 및 순위 지정". 본문은 위 표의 사실(등록일·전후 실적·직접 조치와 보안 문제 없음·브랜드 검색 미노출·스팸 업데이트 기간)과 "스팸 정책에 어긋나는 부분인지 새 도메인이라 생기는 일인지 봐 달라" 는 물음이다. Claude in Chrome 확장으로 `support.google.com` 은 열리고 양식도 채워진다(`search.google.com` 과 다르다). 마지막 "게시" 단계는 reCAPTCHA 가 걸려 있어 사람이 누른다. 2026-11-17 에 게시했다 — `support.google.com/webmasters/thread/477969556`. 확장이 다른 노트북의 Chrome 에 붙어 있으면 이 노트북 Chrome 에 창을 하나 띄운 뒤(창이 없으면 확장이 연결 목록에 안 뜬다) 브라우저 전환을 요청한다.
 
-**Search Console 을 보는 법.** Claude in Chrome 확장은 `search.google.com` 을 막고(이동시켜도 새 탭으로 돌아온다), chrome-devtools·Playwright 창은 자동화 브라우저라 구글이 로그인을 막는다. 평소 Chrome 에 `open -a "Google Chrome" <주소>` 로 열고, 앞에 뜬 Chrome 창 하나만 `screencapture -l <창 번호>` 로 찍어 읽었다(창 번호는 CoreGraphics 창 목록에서 뽑는다 — 화면 전체를 찍으면 다른 앱이 함께 찍힌다). 뒤에 깔린 창은 Chrome 이 그리지 않아 빈 화면이 나오므로 앞으로 띄운 뒤 찍어야 한다. URL 검사(`/search-console/inspect?…&id=`)는 주소로 열면 404 라 이 방법으로 못 봤다.
+**Search Console 을 보는 법.** **2026-12-01 부터는 Claude in Chrome 확장으로 된다** — 세션 탭 그룹(`tabs_context_mcp` 의 `createIfEmpty`)을 만들어 그 탭에서 열면 로그인된 채로 열리고, 표는 `javascript_tool` 로 `table tbody tr` 을 읽고, 색인 요청은 상단 URL 검사 입력칸 → Enter → "색인 생성 요청" 버튼(30초쯤 걸린다)으로 넣었다. 확장은 사용자가 이미 열어 둔 탭은 못 읽는다(자기 그룹의 탭만 본다). 아래는 그전 방식이다. 예전에는 Claude in Chrome 확장이 `search.google.com` 을 막았고(이동시켜도 새 탭으로 돌아온다), chrome-devtools·Playwright 창은 자동화 브라우저라 구글이 로그인을 막는다. 평소 Chrome 에 `open -a "Google Chrome" <주소>` 로 열고, 앞에 뜬 Chrome 창 하나만 `screencapture -l <창 번호>` 로 찍어 읽었다(창 번호는 CoreGraphics 창 목록에서 뽑는다 — 화면 전체를 찍으면 다른 앱이 함께 찍힌다). 뒤에 깔린 창은 Chrome 이 그리지 않아 빈 화면이 나오므로 앞으로 띄운 뒤 찍어야 한다. URL 검사(`/search-console/inspect?…&id=`)는 주소로 열면 404 라 이 방법으로 못 봤다.
 
 ### 18-2. 표·URL 검사·실제 검색 결과로 다시 봤다 (같은 날)
 
