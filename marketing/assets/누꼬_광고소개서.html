@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>누꼬 광고 소개서</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;700;800&family=Manrope:wght@500;700;800&display=swap">
+<style>
+  /* Layout: A4 한 장(794×1123px) — 머리줄 → 제목 → 숫자 넷 → 방문 화면 막대 → 광고 자리 → 업종·문의 두 칸. 그림자 없이 선과 옅은 판으로만 나눈다(인쇄에서 그림자가 회색 상자로 찍힌다). */
+  :root {
+    --paper: #ffffff;
+    --ink: #111114;
+    --muted: #6b6b76;
+    --line: #e4e4ea;
+    --panel: #f5f5f7;
+    --track: #ececf0;
+    --accent: #e0397a;
+    --font-ko: "Gothic A1", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+    --font-lat: "Manrope", "Gothic A1", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #0e0e11; --ink: #f2f2f5; --muted: #9a9aa5; --line: #2a2a31;
+      --panel: #17171b; --track: #26262c; --accent: #ff7aa8;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #0e0e11; --ink: #f2f2f5; --muted: #9a9aa5; --line: #2a2a31;
+    --panel: #17171b; --track: #26262c; --accent: #ff7aa8;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-ko);
+    font-size: 13.5px;
+    line-height: 1.6;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .sheet {
+    max-width: 794px;
+    margin: 0 auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 40px 48px;
+    display: grid;
+    gap: 22px;
+  }
+  @media (min-width: 700px) {
+    .sheet { padding-left: max(48px, env(safe-area-inset-left, 0px)); padding-right: max(48px, env(safe-area-inset-right, 0px)); }
+  }
+  .lat { font-family: var(--font-lat); font-variant-numeric: tabular-nums; }
+
+  /* 머리줄 */
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 14px; border-bottom: 1.5px solid var(--ink); }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 16px; }
+  .brand svg { width: 28px; height: 21px; flex: none; }
+  .brand svg path { fill: none; stroke: currentColor; stroke-width: 9; stroke-linecap: round; }
+  .brand .domain { font-family: var(--font-lat); font-weight: 600; font-size: 13px; color: var(--muted); }
+  .doc-label { font-size: 12px; color: var(--muted); letter-spacing: 0.02em; }
+
+  /* 제목 */
+  .intro { display: grid; gap: 10px; }
+  h1 { margin: 0; font-size: 27px; line-height: 1.32; font-weight: 800; letter-spacing: -0.035em; text-wrap: balance; }
+  h1 em { font-style: normal; color: var(--accent); }
+  .lead { margin: 0; color: var(--muted); font-size: 14px; max-width: 72ch; }
+
+  h2 { margin: 0 0 12px; font-size: 15px; font-weight: 800; letter-spacing: -0.02em; display: flex; align-items: baseline; gap: 8px; }
+  h2 small { font-size: 12px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+  .note { margin: 10px 0 0; font-size: 11.5px; color: var(--muted); }
+
+  /* 숫자 넷 */
+  .stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .stat { padding: 12px 16px; display: grid; gap: 2px; min-width: 0; }
+  .stat + .stat { border-left: 1px solid var(--line); }
+  .stat .value { font-family: var(--font-lat); font-variant-numeric: tabular-nums; font-size: 26px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; }
+  .stat .label { font-size: 12px; color: var(--muted); }
+  @media (max-width: 560px) {
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .stat:nth-child(odd) { border-left: 0; }
+    .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
+  }
+
+  /* 증가 추세 */
+  .trend { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 16px; border-radius: 12px; background: var(--panel); }
+  .trend-title { font-size: 13px; font-weight: 800; }
+  .trend-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; font-size: 12.5px; }
+  .trend-steps li { display: flex; align-items: baseline; gap: 5px; }
+  .trend-steps li + li::before { content: "→"; color: var(--muted); margin-right: 1px; }
+  .trend-steps span { color: var(--muted); font-size: 12px; }
+  .trend-steps b { font-weight: 800; font-size: 14px; }
+  .trend-steps li.now b { color: var(--accent); }
+  .trend-title small { font-size: 11.5px; font-weight: 500; color: var(--muted); margin-left: 4px; }
+
+  /* 급증 · AI 브리핑 */
+  .highlights { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 560px) { .highlights { grid-template-columns: 1fr; } }
+  .hl { background: var(--panel); border-radius: 12px; padding: 14px 16px; display: grid; gap: 4px; align-content: start; min-width: 0; }
+  .hl .kicker { font-size: 11.5px; color: var(--muted); }
+  .hl .big { font-family: var(--font-lat); font-variant-numeric: tabular-nums; font-size: 24px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; }
+  .hl .big span { font-family: var(--font-ko); font-size: 14px; font-weight: 700; letter-spacing: -0.01em; }
+  .hl h3 { margin: 0; font-size: 15px; font-weight: 800; line-height: 1.4; }
+  .hl p { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.55; }
+
+  /* 꾸준히 커지는 사이트 */
+  .growth { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
+  @media (max-width: 560px) { .growth { grid-template-columns: 1fr; } }
+  .timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-left: 1.5px solid var(--line); }
+  .timeline li { position: relative; padding: 0 0 10px 16px; font-size: 12.5px; }
+  .timeline li::before { content: ""; position: absolute; left: -5px; top: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--paper); border: 1.5px solid var(--ink); }
+  .timeline li.next::before { border-style: dashed; border-color: var(--muted); }
+  .timeline li.next { color: var(--muted); padding-bottom: 0; }
+  .timeline .when { font-family: var(--font-lat); font-variant-numeric: tabular-nums; font-size: 11.5px; color: var(--muted); display: block; line-height: 1.3; }
+  .timeline b { font-weight: 700; }
+  .routine { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .routine li { display: grid; grid-template-columns: 4.2em minmax(0, 1fr); gap: 10px; font-size: 12.5px; align-items: baseline; }
+  .routine .tag { font-size: 11px; font-weight: 700; text-align: center; border: 1px solid var(--line); border-radius: 999px; padding: 1px 0; }
+  .counts { display: flex; gap: 18px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .counts div { display: grid; }
+  .counts .n { font-family: var(--font-lat); font-variant-numeric: tabular-nums; font-size: 18px; font-weight: 800; }
+  .counts .l { font-size: 11.5px; color: var(--muted); }
+
+  .second { display: grid; gap: 22px; }
+
+  /* 방문 화면 막대 */
+  .audience p { margin: 0 0 12px; max-width: 72ch; }
+  .bars { display: grid; gap: 5px; margin: 0 0 12px; padding: 0; list-style: none; }
+  .bars li { display: grid; grid-template-columns: 10.5em minmax(0, 1fr) 2.6em; align-items: center; gap: 12px; font-size: 12.5px; }
+  .bars .name { white-space: nowrap; min-width: 0; }
+  .bars .name small { color: var(--muted); font-size: 11px; }
+  .track { height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; }
+  .fill { height: 100%; border-radius: 4px; background: var(--ink); }
+  .bars li:first-child .fill { background: var(--accent); }
+  .bars .count { text-align: right; font-family: var(--font-lat); font-variant-numeric: tabular-nums; font-weight: 700; }
+
+  /* 광고 자리 */
+  .slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 560px) { .slots { grid-template-columns: 1fr; } }
+  .slot { background: var(--panel); border-radius: 12px; padding: 12px 16px; display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 14px; align-items: center; }
+  .slot h3 { margin: 0 0 2px; font-size: 13.5px; font-weight: 800; }
+  .slot p { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.55; }
+  .slot .size { font-family: var(--font-lat); font-weight: 800; color: var(--ink); }
+  .device { justify-self: center; border: 1.5px solid var(--ink); border-radius: 6px; display: grid; padding: 4px; gap: 3px; background: var(--paper); }
+  .device.phone { width: 32px; height: 56px; grid-template-rows: 1fr 1fr 14px; }
+  .device.desktop { width: 62px; height: 42px; grid-template-columns: 1fr 10px; }
+  .device i { display: block; border-radius: 1.5px; background: var(--track); }
+  .device b { display: block; border-radius: 1.5px; background: var(--accent); }
+  .terms { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 20px; margin: 12px 0 0; padding: 12px 0 0; border-top: 1px solid var(--line); }
+  .terms div { min-width: 0; }
+  .terms dt { font-size: 11.5px; color: var(--muted); }
+  .terms dd { margin: 0; font-size: 12.5px; }
+  @media (max-width: 560px) { .terms { grid-template-columns: 1fr; } }
+
+  /* 업종 · 문의 */
+  .fit { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0; list-style: none; }
+  .fit li { border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 12.5px; }
+  .contact { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+  .contact .mail { font-family: var(--font-lat); font-size: 15px; font-weight: 700; user-select: all; }
+  .contact .sub { font-size: 12.5px; color: var(--muted); }
+
+  footer { font-size: 11px; color: var(--muted); padding-top: 10px; border-top: 1px solid var(--line); }
+
+  @media print {
+    @page { size: A4; margin: 0; }
+    html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .sheet { padding: 12mm 14mm 10mm; max-width: none; }
+    .second { break-before: page; padding-top: 12mm; }
+  }
+</style>
+</head>
+<body>
+
+<div class="sheet">
+  <div class="top">
+    <div class="brand">
+      <svg viewBox="0 0 88 64" aria-hidden="true"><path d="M8 14 H26 A18 18 0 0 1 44 32 V50"/><path d="M44 14 H62 A18 18 0 0 1 80 32 V50"/></svg>
+      누꼬 <span class="domain">nukko.net</span>
+    </div>
+    <span class="doc-label">광고 소개서 · 2026년 12월</span>
+  </div>
+
+  <div class="intro">
+    <h1>방송 직후 <em>“그 사람 누구지?”</em>를<br>검색한 연애 예능 시청자가 오는 곳</h1>
+    <p class="lead">누꼬는 나는 솔로·나솔사계·솔로지옥·계약결혼 출연진을 기수별로 정리한 아카이브입니다. 출연자가 공개한 인스타그램 계정, 회차별 방송 정리, 최종 커플을 싣습니다.</p>
+  </div>
+
+  <section aria-labelledby="h-numbers">
+    <h2 id="h-numbers">최근 30일 <small>2026.11.2 ~ 12.1</small></h2>
+    <div class="stats">
+      <div class="stat"><span class="value">5,263</span><span class="label">방문자</span></div>
+      <div class="stat"><span class="value">175</span><span class="label">하루 평균 방문자</span></div>
+      <div class="stat"><span class="value">11,119</span><span class="label">페이지뷰</span></div>
+      <div class="stat"><span class="value">86%</span><span class="label">휴대폰으로 방문</span></div>
+      <div class="stat"><span class="value">84%</span><span class="label">네이버 검색 유입</span></div>
+    </div>
+    <div class="trend">
+      <span class="trend-title">방문자가 계속 늘고 있습니다 <small>하루 평균</small></span>
+      <ol class="trend-steps">
+        <li><span>9월</span><b class="lat">6명</b></li>
+        <li><span>10월</span><b class="lat">137명</b></li>
+        <li><span>11월</span><b class="lat">174명</b></li>
+        <li class="now"><span>11월 마지막 주</span><b class="lat">216명</b></li>
+      </ol>
+    </div>
+  </section>
+
+  <section aria-label="방문이 몰리는 때와 검색 노출">
+    <div class="highlights">
+      <div class="hl">
+        <span class="kicker">이슈가 생기면 방문이 몰립니다</span>
+        <span class="big"><span>하루 최대</span> 약 800명</span>
+        <p>2026년 10월 22·23일, 나는 솔로 25기 커플의 결혼 발표 때입니다. 25기 화면에만 하루 562명이 들어왔습니다.</p>
+      </div>
+      <div class="hl">
+        <span class="kicker">네이버 AI 브리핑의 출처</span>
+        <h3>출연진·기수를 검색하면 네이버 AI 브리핑이 누꼬를 출처로 인용합니다</h3>
+        <p>검색 결과 맨 위 답변에 누꼬 화면이 출처로 붙습니다. 그래서 방문의 84%가 네이버 검색에서 옵니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="audience" aria-labelledby="h-audience">
+    <h2 id="h-audience">누가 오나</h2>
+    <p>방송을 보다가 휴대폰으로 출연자를 검색해 들어오는 시청자입니다. 방영 중인 기수 화면에 가장 많이 몰리고, 지난 기수도 꾸준히 찾습니다.</p>
+    <ul class="bars" aria-label="30일 방문자가 많은 화면">
+      <li><span class="name">나는 솔로 34기 <small>방영 중</small></span><span class="track"><span class="fill" style="display:block;width:100%"></span></span><span class="count">731</span></li>
+      <li><span class="name">나는 솔로 기수 목록</span><span class="track"><span class="fill" style="display:block;width:57.9%"></span></span><span class="count">423</span></li>
+      <li><span class="name">나는 솔로 1기</span><span class="track"><span class="fill" style="display:block;width:44%"></span></span><span class="count">322</span></li>
+      <li><span class="name">나는 솔로 21기</span><span class="track"><span class="fill" style="display:block;width:31.6%"></span></span><span class="count">231</span></li>
+      <li><span class="name">나는 솔로 6기</span><span class="track"><span class="fill" style="display:block;width:30.6%"></span></span><span class="count">224</span></li>
+      <li><span class="name">나는 솔로 10기</span><span class="track"><span class="fill" style="display:block;width:30.2%"></span></span><span class="count">221</span></li>
+    </ul>
+    <p class="note">화면별 30일 방문자 수입니다. 연령·성별 통계는 수집하지 않습니다.</p>
+  </section>
+
+  <div class="second">
+  <section aria-labelledby="h-growth">
+    <h2 id="h-growth">계속 커지는 사이트</h2>
+    <div class="growth">
+      <div>
+        <ol class="timeline">
+          <li><span class="when">2026.8</span><b>나는 솔로</b> 1기부터 정리 시작</li>
+          <li><span class="when">2026.8.31</span><b>솔로지옥</b> 추가</li>
+          <li><span class="when">2026.11.12</span><b>나솔사계</b> 추가</li>
+          <li><span class="when">2026.11.13</span><b>계약결혼</b> 추가</li>
+          <li class="next"><span class="when">앞으로</span>새 연애 예능이 시작하면 계속 더합니다</li>
+        </ol>
+      </div>
+      <div>
+        <ul class="routine">
+          <li><span class="tag">매주</span><span>방송 직후 회차별 정리 글을 올립니다</span></li>
+          <li><span class="tag">매주</span><span>방영 중인 기수의 시청자 투표를 엽니다</span></li>
+          <li><span class="tag">수시</span><span>출연자 인스타 계정을 확인하고 사진을 갱신합니다</span></li>
+          <li><span class="tag">수시</span><span>결혼·출산 같은 방송 뒤 소식을 기수 소개에 더합니다</span></li>
+        </ul>
+        <div class="counts">
+          <div><span class="n">4</span><span class="l">프로그램</span></div>
+          <div><span class="n">655</span><span class="l">출연자</span></div>
+          <div><span class="n">451</span><span class="l">회차 정리 글</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-slots">
+    <h2 id="h-slots">광고 자리</h2>
+    <div class="slots">
+      <div class="slot">
+        <span class="device phone" aria-hidden="true"><i></i><i></i><b></b></span>
+        <div>
+          <h3>휴대폰 · 본문 아래 <span class="size">300×250</span></h3>
+          <p>출연진 목록을 다 본 다음 자리라 본문을 가리지 않습니다.</p>
+        </div>
+      </div>
+      <div class="slot">
+        <span class="device desktop" aria-hidden="true"><i></i><b></b></span>
+        <div>
+          <h3>데스크톱 · 본문 옆 <span class="size">160×600</span></h3>
+          <p>세로 배너입니다. 스크롤하면 화면을 따라 내려옵니다.</p>
+        </div>
+      </div>
+    </div>
+    <dl class="terms">
+      <div><dt>거는 화면</dt><dd>홈 · 기수 목록 · 출연진 화면</dd></div>
+      <div><dt>방식</dt><dd>월 고정 배너 · “광고” 표시</dd></div>
+      <div><dt>가격</dt><dd>협의</dd></div>
+    </dl>
+  </section>
+
+  <section aria-labelledby="h-fit">
+    <h2 id="h-fit">잘 맞는 광고</h2>
+    <ul class="fit">
+      <li>소개팅·데이팅 앱</li>
+      <li>결혼정보회사</li>
+      <li>연애·관계 상담</li>
+      <li>커플 선물·데이트</li>
+      <li>웨딩</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="h-contact">
+    <h2 id="h-contact">문의</h2>
+    <p class="contact"><span class="mail">nukko.team@gmail.com</span><span class="sub">누꼬 운영팀 · www.nukko.net</span></p>
+  </section>
+
+  </div>
+
+  <footer>숫자는 모두 Vercel Web Analytics 의 2026년 11월 2일 ~ 12월 1일 집계입니다. 방문자는 기기 단위 고유 방문자입니다.</footer>
+</div>
+
+</body>
+</html>
