@@ -9,7 +9,6 @@ import { JsonLd } from "@/components/json-ld";
 import { ListPanel } from "@/components/list-card";
 import { ProgramCard } from "@/components/program-card";
 import { SeasonSearch } from "@/components/season-search";
-import { WithBanner } from "@/components/with-banner";
 import {
   buildSearchIndex,
   getLatestEpisodes,
@@ -96,9 +95,7 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
        * 안쪽 화면(프로그램·기수)은 그대로 왼쪽 정렬이다 — 거기는 읽고 훑는
        * 화면이라 눈이 돌아갈 왼쪽 세로선이 있어야 한다.
        */}
-      {/* 모비온 배너는 홈에 조건 없이 건다 — 애드센스와 같은 이유다(위). */}
-      {/* 배너를 제목 줄 높이에서 시작한다 — 제목 위 여백(`lg:pt-24`)과 짝이다. */}
-      <WithBanner show railClassName="lg:mt-24">
+      <div>
         <header className="gutter relative pt-14 text-center lg:pt-24">
           {/*
            * 머리글 뒤에서 분홍과 파랑 두 빛이 만난다 — 이 장르의 솔로녀·솔로남
@@ -263,7 +260,7 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
             )}
           </>
         </SeasonSearch>
-      </WithBanner>
+      </div>
     </main>
   );
 }

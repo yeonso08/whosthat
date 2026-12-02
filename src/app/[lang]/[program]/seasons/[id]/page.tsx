@@ -10,7 +10,6 @@ import { GroupHeading, PageEyebrow } from "@/components/page-heading";
 import { PreviousSeasonLink } from "@/components/previous-season-link";
 import { SeasonEpisodes } from "@/components/season-episodes";
 import { VoteChip } from "@/components/vote-chip";
-import { WithBanner } from "@/components/with-banner";
 import {
   episodeVotesUrl,
   getEarlierAppearances,
@@ -336,14 +335,9 @@ export default async function Page({
           )}
         </header>
 
-        {/* 아래 글(지난 기수·소개·회차별 정리)도 배너 틀 안에 넣는다 — 데스크톱 세로 배너가
-            격자 옆에서 멈추지 않고 글을 따라 내려가게. 휴대폰 배너는 격자 바로 아래다. */}
         {season.cast.length > 0 ? (
-          // 모비온 배너는 명단이 있는 기수 전부에 건다 — 애드센스(`hasAdContent`)보다
-          // 넓다. 계정이 0개인 방영 중 기수가 방송 직후 사람이 제일 몰리는 화면이고,
-          // 모비온은 애드센스의 "게시자 콘텐츠 없는 화면" 위반과 무관하다.
-          <WithBanner show railClassName="pt-9" after={below}>
-            {/* 서체는 여기서 건다 — 틀(`WithBanner`)에 걸면 아래 읽는 글까지 물든다. */}
+          <>
+            {/* 서체는 격자에만 건다 — 아래 읽는 글(소개·회차별 정리)은 회차 글 페이지와 같은 Gothic A1 이다. */}
             <section className="font-home">
               {/* 격자에 제목을 단다 — 프로그램 화면의 `지난 기수 33` 과 같은 줄이다. */}
               <GroupHeading className="flex items-baseline gap-2">
@@ -362,7 +356,8 @@ export default async function Page({
                 ))}
               </div>
             </section>
-          </WithBanner>
+            {below}
+          </>
         ) : (
           <>
             <EmptyCard>{dict.season.castPendingBody}</EmptyCard>
