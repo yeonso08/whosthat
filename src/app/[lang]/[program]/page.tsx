@@ -8,7 +8,6 @@ import { GroupHeading } from "@/components/page-heading";
 import { SeasonFeature } from "@/components/season-feature";
 import { SeasonTile } from "@/components/season-tile";
 import { SeasonSearch } from "@/components/season-search";
-import { WithBanner } from "@/components/with-banner";
 import { buildSearchIndex, getProgram, getPrograms, getSeasons } from "@/lib/data";
 import {
   fill,
@@ -21,7 +20,6 @@ import { homeHref } from "@/lib/links";
 import { programTintBackground } from "@/lib/program-tint";
 import {
   breadcrumbSchema,
-  isProgramIndexable,
   programCrumb,
   programHasAdContent,
   programMetadata,
@@ -80,15 +78,11 @@ export default async function Page({
   const strings = programStrings(program.id, lang);
   const seasons = getSeasons(program);
   const [featured, ...rest] = seasons;
-  const showBanner = isProgramIndexable(program);
 
   return (
     // **읽는 화면은 좁은 기둥으로 묶는다.** 1280px 을 다 쓰면 기수 한 줄이
     // 왼쪽 끝의 제목과 오른쪽 끝의 숫자로 찢어져서, 한 줄인데 두 덩어리로
     // 읽힌다. 격자 화면(홈·기수 상세)만 컨테이너를 다 쓴다.
-    //
-    // 모비온 배너가 걸리면 데스크톱에서 오른쪽 세로 칸(간격 32 + 배너 160 + 끝 여백 32)만큼
-    // 판을 넓힌다 — 기둥 폭은 860px 그대로다.
     <div className="relative isolate w-full overflow-x-clip">
       {/*
        * **앰비언트 포스터**(2026-11-19 재디자인). 포스터를 크게 흐려 머리글 뒤에
@@ -122,14 +116,13 @@ export default async function Page({
       </div>
 
       <main
-        className={`font-home mx-auto w-full max-w-[860px] ${showBanner ? "lg:max-w-[1084px]" : ""}`}
+        className="font-home mx-auto w-full max-w-[860px]"
       >
         <JsonLd data={breadcrumbSchema(lang, programCrumb(program, lang))} />
         {/* 확인한 계정이 한 건도 없는 프로그램에는 광고를 걸지 않는다. */}
         {programHasAdContent(program) && <AutoAds />}
 
-        {/* 명단이 한 줄도 없는 프로그램에는 배너를 안 건다 — 화면이 빈 줄의 목록이다. */}
-        <WithBanner show={showBanner}>
+        <div>
           <header className="gutter pt-6 pb-1 lg:pt-10">
             <div className="-ml-3">
               <BackLink href={homeHref(lang)} label={dict.nav.backHome} />
@@ -209,7 +202,7 @@ export default async function Page({
               </>
             )}
           </SeasonSearch>
-        </WithBanner>
+        </div>
       </main>
     </div>
   );
