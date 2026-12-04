@@ -15,7 +15,7 @@ pnpm lint
 pnpm typecheck
 ```
 
-Next.js 16 App Router · Tailwind v4 · shadcn/ui · pnpm. 데이터는 관리자 백엔드(Supabase)에서 빌드 때 읽어 전 페이지를 정적으로 굽는다 — 방문자 경로에는 서버가 없다(`CLAUDE.md` "데이터는 어디에 있나").
+Next.js 16 App Router · Tailwind v4 · shadcn/ui · pnpm. 데이터는 관리자 백엔드(Supabase)에서 빌드 때 읽어 전 페이지를 정적으로 굽는다 — 방문자 경로에는 서버가 없다(`docs/ARCHITECTURE.md` "데이터는 어디에 있나").
 
 ## 원칙
 
@@ -33,6 +33,7 @@ Next.js 16 App Router · Tailwind v4 · shadcn/ui · pnpm. 데이터는 관리�
 | `docs/WEEKLY.md` | 매주 회차 글 — 순서와 "어디까지 썼나" |
 | `docs/BACKLOG.md` | 할 일·지켜보는 것의 자세한 내용 |
 | `docs/HISTORY.md` | 끝난 작업의 경위 — 목차, 본문은 `docs/history/` |
-| `CLAUDE.md` | 코드 규칙과 꼭 지킬 것의 요약 |
+| `CLAUDE.md` | 에이전트 입구 — 명령어·브랜치·꼭 지킬 것 요약 |
+| `docs/ARCHITECTURE.md` · `CODE_STYLE.md` · `DATA.md` | 구조 · 코드 규칙 · 데이터 규칙 |
 | `src/data/README.md` | **계정 검증 방법** — 데이터를 채우기 전에 반드시 읽을 것 |
 | `PLANNING.md` | 기획·데이터 모델·로드맵·법적 유의사항 |
