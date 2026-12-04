@@ -68,7 +68,7 @@
     "castLink": "{season} 出演者のインスタ",
     "othersHeading": "{season}の他の回",
     "written": "{date}作成",
-    "updated": "{date}更新",
+    "updated": "最終更新 {date}",
     "sourcesLead": "放送と以下の記事をもとにまとめました。",
     "sourceItem": "{outlet} · {date}"
   },
