@@ -358,6 +358,7 @@ Next.js 16 App Router + Tailwind v4 + shadcn/ui, pnpm. `params` 는 Promise 라 
 | [`docs/PROGRESS.md`](docs/PROGRESS.md) | 지금 상태 + 진행 중이거나 해야 할 일 |
 | [`docs/HISTORY.md`](docs/HISTORY.md) | 끝난 작업의 경위 |
 | [`docs/DAILY_LOG.md`](docs/DAILY_LOG.md) | 노션 운영 일지 — 날마다의 방문자와 그날 한 일 |
+| [`docs/SEARCH_CRITERIA.md`](docs/SEARCH_CRITERIA.md) | 네이버·구글의 SEO·AEO 기준 — 공식 글 원문·실측·추정을 나눠 정리. 검색 노출을 손대기 전에 먼저 본다 |
 | [`docs/VOTE.md`](docs/VOTE.md) | 시청자 투표의 전체 흐름 — 빌드·들어오는 길·화면 상태·API·SQL·캐시·운영. 투표를 고치기 전에 먼저 본다 |
 | 이 파일 | 앞으로도 지켜야 할 규칙 |
 
