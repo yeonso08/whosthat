@@ -293,6 +293,51 @@ export function organizationSchema(locale: Locale): Schema {
 }
 
 /**
+ * 회차 글 한 편. 작성·수정 날짜와 쓴 주체(누꼬), 글이 본 기사를 검색엔진에 말한다 —
+ * 두 엔진 다 "누가 언제 무엇을 보고 썼나" 가 드러나지 않는 기사 요약을 걸러 낸다
+ * (`docs/SEARCH_CRITERIA.md` "누꼬 점검").
+ *
+ * **전부 화면에 있는 것이다**: 제목, 머리의 작성·수정 날짜, 글 끝의 출처 목록. 날짜·출처가
+ * 없는 옛 응답이면 그 칸을 빼고 낸다.
+ */
+export function episodeArticleSchema(
+  locale: Locale,
+  episode: Episode,
+  path: string,
+  description: string,
+): Schema {
+  const site = {
+    "@type": "Organization",
+    name: BRAND_WORDMARK[locale],
+    url: SITE_URL,
+    logo: absoluteUrl(ORGANIZATION_LOGO_PATH),
+  };
+  const url = absoluteUrl(path);
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: episode.title,
+    description,
+    inLanguage: locale,
+    url,
+    mainEntityOfPage: url,
+    ...(episode.createdAt && { datePublished: episode.createdAt }),
+    ...(episode.updatedAt && { dateModified: episode.updatedAt }),
+    author: site,
+    publisher: site,
+    ...(episode.sources?.length && {
+      citation: episode.sources.map((source) => ({
+        "@type": "NewsArticle",
+        url: source.url,
+        datePublished: source.published,
+        publisher: { "@type": "Organization", name: source.outlet },
+      })),
+    }),
+  };
+}
+
+/**
  * 홈 › … › 이 페이지. 검색 결과의 주소 줄이 경로로 바뀐다.
  *
  * 홈은 언제나 첫 칸이라 쓰는 쪽이 적지 않는다. 기수 상세는 그 사이에 프로그램이
