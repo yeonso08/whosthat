@@ -97,6 +97,20 @@ export type Episode = {
   title: string;
   /** 위에서부터 화면에 나가는 순서다. */
   blocks: EpisodeBlock[];
+  /** 이 글을 쓰며 본 방송 뒤 기사. 글 끝에 링크로 나간다. 옛 회차에는 없다. */
+  sources?: EpisodeSource[];
+  /** 글의 작성·수정 시각(ISO). DB 트리거가 매긴다 — 옛 응답에는 없다. */
+  createdAt?: string;
+  updatedAt?: string;
+};
+
+/** 회차 글의 출처 기사 하나. */
+export type EpisodeSource = {
+  /** 언론사 — "스포츠경향" */
+  outlet: string;
+  /** 기사가 나온 날, YYYY-MM-DD */
+  published: string;
+  url: string;
 };
 
 /** 시청자 투표의 후보 한 명 — 투표 상자가 그리는 데 필요한 것만(`EpisodeVote`). */

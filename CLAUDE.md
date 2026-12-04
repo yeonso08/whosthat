@@ -444,6 +444,8 @@ Next.js 16 App Router + Tailwind v4 + shadcn/ui, pnpm. `params` 는 Promise 라 
   - **다른 언어 판이 없어서 hreflang 을 걸지 않는다.** sitemap 도 한국어 한 줄뿐이다.
   - **기수 화면의 회차별 정리는 그대로 둔다** — 4개 기수 시험이 끝나기 전에(12월 중순까지 늘었다) 목록 + 링크로 줄이지 말 것(`docs/PROGRESS.md`).
   - **네이버 블로그와 같은 문장을 올리지 않는다.** 사이트에 전체를 먼저 올리고 블로그는 줄인 글에 링크를 건다 — 같은 글이면 먼저 색인된 쪽이 원본으로 잡힌다.
+- **회차마다 출처 기사를 적는다**(2026-12-04, 회차의 `sources` — 언론사·기사 날짜·주소). 그 글을 쓰며 읽은 방송 뒤 기사만이다(예고 기사는 안 넣는다). 글 끝에 링크 목록으로 나가고 `Article` 의 `citation` 이 된다 — 출처 없는 기사 요약이 두 엔진이 가장 먼저 거르는 글이라서다(`docs/SEARCH_CRITERIA.md` "누꼬 점검"). 출처가 빈 회차는 예전 한 줄로 떨어진다. 블로그 원고의 기사 링크 줄과 같은 값이다.
+- **작성·수정 날짜는 DB 트리거가 매긴다**(`season_episodes.created_at`·`updated_at`). 글 머리 날짜, `Article` 의 `datePublished`·`dateModified`, sitemap 의 회차 `lastmod` 가 같은 값이다 — **손으로 고치거나 빌드 시각으로 바꾸지 말 것**(최신성 조작이 된다). 2026-12-04 이전 460회차는 초안 JSON 의 git 이력으로 채웠다. **이 기능은 기수 화면에 넣지 않았다** — 4개 기수 시험(12-15)의 비교군이 깨진다.
 - 초안은 nukko-admin-api `scripts/season_episodes.json` + `import_season_episodes`(이미 있는 날짜는 건너뛴다), 고칠 때는 관리자 화면 "회차별 정리" 다.
 
 ### 광고 (구글 애드센스)

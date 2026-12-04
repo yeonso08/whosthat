@@ -107,7 +107,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
               episodePath(program.id, season.id, episode.airDate),
             ),
           ),
-          lastModified: new Date(season.updatedAt),
+          // 회차 글은 자기 수정 시각이다 — 기수의 다른 회차가 바뀐 걸로 이 글이 "수정됨" 이 되지 않게.
+          lastModified: new Date(episode.updatedAt ?? season.updatedAt),
           changeFrequency: "monthly" as const,
           priority: 0.6,
         })),
