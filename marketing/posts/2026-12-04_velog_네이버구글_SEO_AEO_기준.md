@@ -5,7 +5,7 @@
 - 태그: SEO, AEO, GEO, 네이버, 구글, AI브리핑, 검색엔진최적화
 - 한 줄 소개: 네이버 공식 블로그 원문 8편과 구글 공식 가이드를 직접 읽고, 실측 데이터와 업계 추정을 나눠 정리했다.
 - 근거 문서: `docs/SEARCH_CRITERIA.md`
-- 발행: 2026-12-04 https://velog.io/@hjng0825/naver-google-seo-aeo-criteria (전체 공개)
+- 발행: 2026-12-04 https://velog.io/@hjng0825/naver-google-seo-aeo-guide (전체 공개)
 
 ---
 
