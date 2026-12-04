@@ -66,6 +66,18 @@ export function seasonHref(
 }
 
 /**
+ * 기수 공유 카드(`seasons/[id]/opengraph-image`)의 주소. 회차 글이 자기 카드를 따로
+ * 굽지 않고 이 카드를 빌린다 — 회차 451편마다 이미지를 구우면 빌드가 그만큼 는다.
+ */
+export function seasonOgImageHref(
+  locale: Locale,
+  programId: string,
+  seasonId: string,
+): string {
+  return `${seasonHref(locale, programId, seasonId)}/opengraph-image`;
+}
+
+/**
  * 기수 상세 안의 한 사람. 검색 결과에서 곧장 그 줄로 내려간다.
  *
  * 앵커는 `CastCard` 가 카드에 거는 DOM id 와 짝이다 — 한쪽만 고치면 링크가
