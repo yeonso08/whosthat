@@ -233,3 +233,16 @@ https://m.blog.naver.com/api/blogs/naver_search/post-list?categoryNo=0&itemCount
 - [Creating helpful, reliable, people-first content](https://developers.google.com/search/docs/fundamentals/creating-helpful-content)
 - Search Engine Land [Google search document leak](https://searchengineland.com/google-search-document-leak-ranking-442617) · [ABC ranking signals](https://searchengineland.com/google-abc-ranking-signals-455360)
 - Ahrefs [38% of AI Overview Citations Pull From The Top 10](https://ahrefs.com/blog/ai-overview-citations-top-10/)
+
+---
+
+## 이 글을 쓰게 만든 사이트, 누꼬
+
+[누꼬(nukko)](https://www.nukko.net/ko)는 연애 예능 출연진의 인스타그램 계정을 프로그램·기수별로 모아 둔 아카이브다. 방송을 보다가 "저 사람 누구지?" 싶을 때 검색 한 번으로 찾게 하려고 만들었다.
+
+- **다루는 프로그램** — [나는 솔로](https://www.nukko.net/ko/i-am-solo), [솔로지옥](https://www.nukko.net/ko/singles-inferno), [나솔사계](https://www.nukko.net/ko/i-am-solo-love-goes-on), [계약결혼](https://www.nukko.net/ko/contract-marriage)
+- **확인한 계정만 싣는다** — 인스타 페이지를 직접 열어 본인인지 확인한 계정만 올린다. 찾아봤는데 없는 사람은 "계정 없음", 계정을 잠근 사람은 "비공개 전환" 으로 적어서 같은 검색을 두 번 할 일이 없게 했다.
+- **계정 말고도** — [최종 커플 모음](https://www.nukko.net/ko/couples), [회차별 정리](https://www.nukko.net/ko/episodes), [솔로나라 숙소와 게임](https://www.nukko.net/ko/solonara), 회차마다 여는 [시청자 투표](https://www.nukko.net/ko/vote)
+- 한국어·영어·일본어로 볼 수 있다.
+
+방송 보다가 궁금한 출연자가 생기면 한 번 들러 주시길.
