@@ -162,7 +162,9 @@ export default async function Page({
 
             {/* 어떤 프로그램인지 한 문단. 검색으로 이 화면에 바로 착지하는 사람은
                 프로그램 이름 말고는 아무 설명도 없이 목록을 마주하게 된다. */}
-            <p className="mt-5 max-w-[62ch] text-[13.5px] leading-[1.75] text-muted-foreground lg:mt-6 lg:text-[14.5px]">
+            {/* 자간 -0.005em: 데스크톱 폭(62ch)에서 나는 솔로 소개 마지막 "다." 가 홀로 한 줄로
+                떨어졌다. 줄 1·2 는 그대로 두고 그 한 글자만 윗줄에 들어가는 값이다(2026-12-04). */}
+            <p className="mt-5 max-w-[62ch] text-[13.5px] leading-[1.75] tracking-[-0.005em] text-muted-foreground lg:mt-6 lg:text-[14.5px]">
               {keepNumberWithUnit(strings.about)}
             </p>
           </header>
