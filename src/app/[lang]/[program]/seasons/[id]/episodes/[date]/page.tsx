@@ -38,6 +38,7 @@ import {
   episodeHref,
   programHref,
   seasonHref,
+  seasonOgImageHref,
   voteHref,
 } from "@/lib/links";
 import { DEFAULT_LOCALE } from "@/lib/locales";
@@ -47,6 +48,8 @@ import {
   isEpisodeIndexable,
   openGraphBase,
 } from "@/lib/seo";
+import { OG_ALT } from "@/lib/og";
+import { OG_SIZE } from "@/lib/site";
 import { getCoverage, getEpisodeExcerpt } from "@/lib/types";
 import { votableEpisode } from "@/lib/vote";
 
@@ -108,6 +111,13 @@ export async function generateMetadata({
   });
   const description = getEpisodeExcerpt(episode).slice(0, DESCRIPTION_LENGTH);
   const url = episodeHref(found.lang, programId, season.id, episode.airDate);
+  // 공유 카드는 기수 것을 빌린다. 이 페이지가 `openGraph` 를 정의하면 위 세그먼트의
+  // 카드가 따라오지 않아서(얕은 병합) 회차 글은 그림 없이 공유되고 있었다(2026-12-04).
+  const image = {
+    url: seasonOgImageHref(found.lang, programId, season.id),
+    ...OG_SIZE,
+    alt: OG_ALT,
+  };
 
   return {
     // 제목에 프로그램·기수가 다 들어 있어 사이트 이름을 뒤에 또 붙이지 않는다.
@@ -125,7 +135,9 @@ export async function generateMetadata({
       title,
       description,
       url,
+      images: [image],
     },
+    twitter: { card: "summary_large_image", images: [image] },
   };
 }
 
@@ -178,6 +190,7 @@ export default async function Page({
           episode,
           path,
           getEpisodeExcerpt(episode).slice(0, DESCRIPTION_LENGTH),
+          seasonOgImageHref(locale, programId, season.id),
         )}
       />
       {/* 색인에 올릴 만큼 쓴 글에만 광고를 건다 — 얇은 글에 걸면 "게시자 콘텐츠가

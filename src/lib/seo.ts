@@ -305,6 +305,7 @@ export function episodeArticleSchema(
   episode: Episode,
   path: string,
   description: string,
+  imagePath: string,
 ): Schema {
   const site = {
     "@type": "Organization",
@@ -322,13 +323,17 @@ export function episodeArticleSchema(
     inLanguage: locale,
     url,
     mainEntityOfPage: url,
+    image: absoluteUrl(imagePath),
     ...(episode.createdAt && { datePublished: episode.createdAt }),
     ...(episode.updatedAt && { dateModified: episode.updatedAt }),
     author: site,
     publisher: site,
     ...(episode.sources?.length && {
+      // `NewsArticle` 로 적으면 구글이 인용 기사 하나하나를 이 페이지의 글로 따로 세고
+      // 제목·이미지·작성자가 없다고 경고한다(리치 결과 테스트, 2026-12-04). 인용은 그냥
+      // 저작물(`CreativeWork`)로 적는다.
       citation: episode.sources.map((source) => ({
-        "@type": "NewsArticle",
+        "@type": "CreativeWork",
         url: source.url,
         datePublished: source.published,
         publisher: { "@type": "Organization", name: source.outlet },
