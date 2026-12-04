@@ -15,7 +15,7 @@ pnpm lint
 pnpm typecheck
 ```
 
-Next.js 16 App Router · Tailwind v4 · shadcn/ui · pnpm. 데이터는 `src/data/*.json` 정적 파일이고 서버가 없다.
+Next.js 16 App Router · Tailwind v4 · shadcn/ui · pnpm. 데이터는 관리자 백엔드(Supabase)에서 빌드 때 읽어 전 페이지를 정적으로 굽는다 — 방문자 경로에는 서버가 없다(`CLAUDE.md` "데이터는 어디에 있나").
 
 ## 원칙
 
@@ -25,10 +25,14 @@ Next.js 16 App Router · Tailwind v4 · shadcn/ui · pnpm. 데이터는 `src/dat
 
 ## 문서
 
+**전체 지도는 [`docs/README.md`](docs/README.md)** — 문서를 종류(상황판·백로그·절차서·규칙·조사·기록)로 나누고, 무엇을 어디에 적는지 정해 둔다.
+
 | 파일 | 내용 |
 |---|---|
-| `docs/PROGRESS.md` | **지금 상태와 진행 중이거나 해야 할 일** — 작업 전에 먼저 볼 것 |
-| `docs/HISTORY.md` | 끝난 작업의 경위 |
-| `PLANNING.md` | 기획·데이터 모델·로드맵·법적 유의사항 |
-| `CLAUDE.md` | 코드·디자인·운영 규칙 |
+| `docs/PROGRESS.md` | **상황판** — 지금 상태·날짜 걸린 일·결정 대기. 작업 전에 먼저 볼 것 |
+| `docs/WEEKLY.md` | 매주 회차 글 — 순서와 "어디까지 썼나" |
+| `docs/BACKLOG.md` | 할 일·지켜보는 것의 자세한 내용 |
+| `docs/HISTORY.md` | 끝난 작업의 경위 — 목차, 본문은 `docs/history/` |
+| `CLAUDE.md` | 코드 규칙과 꼭 지킬 것의 요약 |
 | `src/data/README.md` | **계정 검증 방법** — 데이터를 채우기 전에 반드시 읽을 것 |
+| `PLANNING.md` | 기획·데이터 모델·로드맵·법적 유의사항 |
