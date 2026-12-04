@@ -345,13 +345,14 @@ export default async function Page({
                 <span className="font-lat text-[13px] font-semibold text-muted-foreground">
                   {season.cast.length}
                 </span>
+                {/* 카드의 나이·직업은 방송 때 값이다 — 옛 기수를 지금 나이로 읽지 않게, 시세 화면의
+                    "○○ 기준" 처럼 제목 줄 오른쪽 끝에 한 번만 단다. */}
+                {hasAiringFacts(season.cast) && (
+                  <span className="ml-auto text-[12px] font-normal tracking-normal text-muted-foreground">
+                    {dict.season.castAsOf}
+                  </span>
+                )}
               </GroupHeading>
-              {/* 카드의 나이·직업은 방송 때 값이다 — 옛 기수를 지금 나이로 읽지 않게 한 번만 알린다. */}
-              {hasAiringFacts(season.cast) && (
-                <p className="gutter -mt-1.5 pb-3.5 text-[13px] text-muted-foreground">
-                  {dict.season.castAsOf}
-                </p>
-              )}
               <div className="gutter grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 lg:gap-5">
                 {season.cast.map((member) => (
                   <CastCard
