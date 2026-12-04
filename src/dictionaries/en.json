@@ -68,7 +68,7 @@
     "castLink": "{season} cast on Instagram",
     "othersHeading": "More from {season}",
     "written": "Written {date}",
-    "updated": "Updated {date}",
+    "updated": "Last updated {date}",
     "sourcesLead": "Written from the broadcast and the articles below.",
     "sourceItem": "{outlet} · {date}"
   },
