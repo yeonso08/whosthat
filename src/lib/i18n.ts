@@ -216,6 +216,23 @@ function formatUtcDate(
   );
 }
 
+/**
+ * 글을 쓰고 고치는 사람이 한국에 있어서 작성·수정 날짜는 한국 날짜로 센다. 빌드
+ * 머신은 UTC 라 그대로 자르면 아침 9시 전에 쓴 글이 전날로 찍힌다.
+ */
+const WRITER_TIME_ZONE = "Asia/Seoul";
+
+/** ISO 시각 → 한국 날짜 "YYYY-MM-DD". `formatFullDate` 에 넘길 모양이다. */
+export function writerDate(iso: string): string {
+  // en-CA 가 YYYY-MM-DD 로 적는 로케일이다.
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: WRITER_TIME_ZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date(iso));
+}
+
 /** "2024-08" → "2024년 8월" / "August 2024". 비어 있으면 빈 문자열. */
 function formatAirDate(airDate: string, locale: Locale): string {
   const parts = airDate.split("-");

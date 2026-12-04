@@ -31,6 +31,7 @@ import {
   localizeProgramName,
   localizeSeason,
   seasonEpisodes,
+  writerDate,
 } from "@/lib/i18n";
 import {
   castMemberHref,
@@ -40,7 +41,12 @@ import {
   voteHref,
 } from "@/lib/links";
 import { DEFAULT_LOCALE } from "@/lib/locales";
-import { breadcrumbSchema, isEpisodeIndexable, openGraphBase } from "@/lib/seo";
+import {
+  breadcrumbSchema,
+  episodeArticleSchema,
+  isEpisodeIndexable,
+  openGraphBase,
+} from "@/lib/seo";
 import { getCoverage, getEpisodeExcerpt } from "@/lib/types";
 import { votableEpisode } from "@/lib/vote";
 
@@ -140,6 +146,14 @@ export default async function Page({
   const others = episodes.filter((e) => e.id !== episode.id).reverse();
   // 투표는 방영 중인 기수의 마지막 회차에서만 열린다 — 그 글에만 투표 화면으로 가는 줄을 단다.
   const votable = votableEpisode(programId, season)?.id === episode.id;
+  const path = episodeHref(locale, programId, season.id, episode.airDate);
+  const written = episode.createdAt && writerDate(episode.createdAt);
+  // 쓴 날 고친 것은 따로 적지 않는다 — 같은 날짜가 두 번 나온다.
+  const updated =
+    episode.updatedAt && writerDate(episode.updatedAt) !== written
+      ? writerDate(episode.updatedAt)
+      : undefined;
+  const sources = episode.sources ?? [];
 
   return (
     // 읽는 화면이라 좁은 기둥이다 — 기수 화면 안에서 이 글이 서던 폭(720px)과 같다.
@@ -149,10 +163,15 @@ export default async function Page({
           locale,
           { name: programName, path: programHref(locale, programId) },
           { name: label, path: seasonHref(locale, programId, season.id) },
-          {
-            name: episode.title,
-            path: episodeHref(locale, programId, season.id, episode.airDate),
-          },
+          { name: episode.title, path },
+        )}
+      />
+      <JsonLd
+        data={episodeArticleSchema(
+          locale,
+          episode,
+          path,
+          getEpisodeExcerpt(episode).slice(0, DESCRIPTION_LENGTH),
         )}
       />
       {/* 색인에 올릴 만큼 쓴 글에만 광고를 건다 — 얇은 글에 걸면 "게시자 콘텐츠가
@@ -173,10 +192,29 @@ export default async function Page({
           <PageTitle>{episode.title}</PageTitle>
         </div>
 
-        <p className="font-lat mt-2 text-[13px] font-semibold text-muted-foreground">
-          {fill(dict.season.episodeAired, {
-            date: formatFullDate(episode.airDate, locale),
-          })}
+        {/* 방송일 · 작성일 · 수정일. 작성·수정은 글이 언제 쓰였는지 — Article 의 날짜와 같은 값이다. */}
+        <p className="font-lat mt-2 flex flex-wrap gap-x-1.5 text-[13px] font-semibold text-muted-foreground">
+          <span>
+            {fill(dict.season.episodeAired, {
+              date: formatFullDate(episode.airDate, locale),
+            })}
+          </span>
+          {written && (
+            <>
+              <span aria-hidden>·</span>
+              <time dateTime={episode.createdAt}>
+                {fill(dict.episode.written, { date: formatFullDate(written, locale) })}
+              </time>
+            </>
+          )}
+          {updated && (
+            <>
+              <span aria-hidden>·</span>
+              <time dateTime={episode.updatedAt}>
+                {fill(dict.episode.updated, { date: formatFullDate(updated, locale) })}
+              </time>
+            </>
+          )}
         </p>
 
         {/* 투표가 열린 회차는 제목 바로 아래에서 투표 화면으로 잇는다 — 글 맨 아래 줄은
@@ -208,9 +246,34 @@ export default async function Page({
             castMemberHref(locale, programId, season.id, memberId)
           }
         />
-        <p className="mt-8 text-[12px] leading-[1.7] text-muted-foreground">
-          {dict.season.episodesSource}
-        </p>
+        {/* 출처가 적힌 회차는 기사를 하나씩 잇는다 — 원문으로 갈 수 있어야 출처다. 옛
+            회차는 예전 한 줄 그대로다. */}
+        {sources.length > 0 ? (
+          <footer className="mt-8 text-[12px] leading-[1.7] text-muted-foreground">
+            <p>{dict.episode.sourcesLead}</p>
+            <ul className="mt-1">
+              {sources.map((source) => (
+                <li key={source.url}>
+                  <a
+                    href={source.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="focus-ring underline underline-offset-2 hover:text-foreground"
+                  >
+                    {fill(dict.episode.sourceItem, {
+                      outlet: source.outlet,
+                      date: formatFullDate(source.published, locale),
+                    })}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </footer>
+        ) : (
+          <p className="mt-8 text-[12px] leading-[1.7] text-muted-foreground">
+            {dict.season.episodesSource}
+          </p>
+        )}
       </article>
 
       {/* 글을 다 읽은 사람이 갈 곳 — 이 사람들의 계정, 투표(열린 회차만), 같은 기수의 다른 회차. */}
