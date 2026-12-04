@@ -48,7 +48,7 @@ src/app/icon.tsx                     파비콘 — 크기·여백만 정하고 �
 src/app/apple-icon.tsx               iOS 홈 화면 아이콘 — 같은 타일, 180×180
 src/app/[lang]/opengraph-image.tsx   공유 카드 — 글자만 고르고 판은 lib/og.tsx 가 그린다 (프로그램·기수 상세도 한 벌씩)
 src/app/sitemap.ts / robots.ts       언어마다 한 줄씩 + hreflang (명단 빈 기수·그런 기수뿐인 프로그램은 뺀다)
-src/app/llms.txt · llms-full.txt     AI 에게 주는 사이트 안내문 — 내용은 src/lib/llms.ts 가 데이터로 만든다(아래 "검색 노출" 절)
+src/app/llms.txt · llms-full.txt     AI 에게 주는 사이트 안내문 — 내용은 src/lib/llms.ts 가 데이터로 만든다(`docs/SEO.md`)
 src/proxy.ts                         `/` 로 들어온 사람을 브라우저 언어로 보낸다 (Next 16 의 미들웨어)
 src/lib/locales.ts                   언어 목록 + 언어 이름 — 화면·클라이언트·프록시가 다 읽는 순수 모듈
 src/lib/i18n.ts                      사전 로더 + 데이터 어휘(가명·특집) + 프로그램 문구 조회(programStrings) + 날짜/현황 포맷
@@ -70,7 +70,7 @@ src/components/                      cast-card, cast-photo, cast-avatar, program
 public/cast/                         출연진 사진 — profileImageUrl 이 가리키는 곳 (아직 비어 있다)
 public/ads.txt                       애드센스 판매자 선언 — lib/site.ts 의 ADSENSE_CLIENT_ID 와 pub 번호가 같아야 한다
 vercel.json · scripts/vercel-ignore-build.sh  미리보기는 안 짓고, 운영도 문서만 바뀐 커밋은 건너뛴다(아래 "배포·도메인")
-public/<키>.txt · scripts/indexnow.mjs  IndexNow 키 파일과 알림 스크립트 — 매시간 .github/workflows/indexnow.yml 이 돌린다(아래 "검색 노출" 절)
+public/<키>.txt · scripts/indexnow.mjs  IndexNow 키 파일과 알림 스크립트 — 매시간 .github/workflows/indexnow.yml 이 돌린다(`docs/SEO.md`)
 docs/PROGRESS.md · HISTORY.md        지금 상태·할 일 / 끝난 작업의 경위 — 아래 "진행 상황과 작업 기록"
 docs/DAILY_LOG.md                    노션 운영 일지(하루 한 줄 — 방문자·유입·한 일·원인) 쓰는 법. scripts/daily-metrics.sh 가 숫자를 뽑는다
 ```
@@ -135,45 +135,19 @@ Next.js 16 App Router + Tailwind v4 + shadcn/ui, pnpm. `params` 는 Promise 라 
 - **워드마크는 한국어만 원문이다.** `누꼬`(ko)·`nukko`(en·ja) — 일본어를 `ヌッコ` 로 옮기면 그건 원문이 아니라 음역이고, "브랜드를 번역하지 않는다" 는 규칙을 언어마다 하나씩 깨는 셈이 된다. 가명을 가타카나로 적는 것과 다른 문제다: 가명은 일본어 문장 안에서 읽히는 데이터고, 워드마크는 도메인(`nukko.net`)과 짝인 고유명이다.
 - **정책 두 페이지(`/takedown`·`/privacy`)의 번역본은 원문이 아니다.** 맨 아래 `translationNote` 로 "다르면 한국어 원문이 기준" 이라고 밝힌다 — 지키지 못할 약속이 언어별로 갈리는 게 제일 위험하다. 한국어 사전에서는 이 키가 빈 문자열이라 화면에서 통째로 빠진다.
 
-## 검색 노출 — 판단은 `lib/seo.ts` 한 곳
+## 검색 노출 — `docs/SEO.md`
 
-배관(canonical·hreflang·sitemap·robots·OG 이미지)은 처음부터 있었고, 남은 구멍은 2026-08-21 에 메웠다. 새 화면을 붙일 때 걸리는 건 아래 넷이다.
+**검색엔진에 보이는 것을 고치기 전에 [`docs/SEO.md`](docs/SEO.md) 를 먼저 본다**(규칙과 이유 — 공유 카드·`openGraph` 병합·색인 여부·JSON-LD·기수 정보 시험·`llms.txt`·Vercel 봇 확인·네이버 Alt 경고·IndexNow·검색엔진 등록·커스텀 도메인 연결 절차). 네이버·구글이 무엇을 보는지는 [`docs/SEARCH_CRITERIA.md`](docs/SEARCH_CRITERIA.md). 그 문서를 안 열어도 어기면 안 되는 것만 여기 둔다:
 
-- **공유 카드는 `lib/og.tsx` 의 `ogImageResponse()` 한 판이다.** 라우트는 글자 넷(언어·활자 크기·작은 줄·큰 줄·현황)만 고르고 판·색·폰트 서브셋은 안 만진다. 두 라우트가 각자 그리던 시절엔 90줄 중 85줄이 같았는데, 어긋나도 링크를 실제로 공유해 보기 전까지 안 보인다. 활자 크기가 두 벌인 건 큰 줄에 뭐가 오느냐가 달라서다 — 홈은 문장, 기수는 `33기` 한 덩어리다.
-- **`openGraph` 를 정의하는 페이지는 `openGraphBase(locale)` 를 펼치는 것으로 시작한다.** Next 의 metadata 는 얕게 병합돼서, 페이지가 `openGraph` 를 정의하는 순간 레이아웃의 `openGraph` 가 **통째로** 덮인다 — `og:site_name`·`og:locale`·`og:locale:alternate` 가 조용히 빠진다. 화면에선 안 보이고 공유 카드에서만 드러나서 늦게 발견된다(기수·정책 세 페이지가 실제로 그 상태였다).
-- **색인 여부는 `isIndexable(season)`·`isProgramIndexable(program)` 로 정하고, 두 곳에 함께 건다.** 명단이 빈 기수는 화면에 "명단 정리 중" 한 문장뿐이라 크롤러가 soft 404 로 읽고, 그 판정은 그 페이지로 끝나지 않고 사이트 전체 평가로 번진다. 그래서 `robots: noindex, follow`(기수 상세의 `generateMetadata`)와 sitemap 제외를 **같이** 한다 — 하나만 하면 어느 쪽으로든 어긋난다. noindex 페이지를 sitemap 으로 제출하면 Search Console 이 오류로 잡고, sitemap 에서만 빼면 홈의 링크를 타고 그대로 색인된다. 명단이 들어오면 저절로 돌아온다.
-- **JSON-LD 는 화면에 이미 있는 것만 옮긴다.** 홈은 `WebSite`(검색 결과에 도메인 대신 사이트 이름을 쓸지 Google 이 여기를 본다)와 `Organization`(운영 주체 — 이름·로고(`/apple-icon`)·연락처(삭제·정정 창구)·`sameAs`(`lib/site.ts` 의 `OFFICIAL_CHANNELS`, 실제로 운영하는 채널만), 2026-11-20), 나머지는 `BreadcrumbList`, 기수 상세는 거기에 `ItemList` 가 더 붙는다. **탐색경로는 화면마다 길이가 다르다** — 정책 두 페이지는 `홈 › 이 페이지` 두 칸, 기수 상세는 `홈 › 나는 솔로 › 33기` 세 칸이다. `breadcrumbSchema(locale, ...trail)` 이 홈 칸을 알아서 앞에 놓으므로 쓰는 쪽은 그 뒤만 적는다. **`ItemList` 에는 `found` 인 사람만 넣는다** — 못 찾은 사람은 이을 `sameAs` 가 없어서 "사람이 있다"는 주장만 남고, 그건 화면에 없는 말을 마크업으로 더하는 것이다. 삭제 요청으로 계정을 내리면 마크업도 함께 사라진다(데이터에서 나오므로 따로 손댈 게 없다).
-- **언어 없는 경로를 리터럴로 적지 말 것.** canonical·hreflang·sitemap 이 같은 문자열을 봐야 한다 — `links.ts` 의 `programPath()`·`seasonPath()`·`TAKEDOWN_PATH`·`PRIVACY_PATH` 가 그 한 벌이고, 언어를 앞에 붙이는 것도 `localePath()` 하나다. 예전엔 `languageAlternates("/takedown")` 과 sitemap 의 `["/takedown", "/privacy"]` 가 각자 적혀 있었다 — 경로를 바꾸면 화면 링크만 따라오고 canonical 은 옛 주소를 가리키는데, 그건 화면에서 끝내 안 보인다.
-- **정책 두 페이지의 metadata 는 `policyMetadata(locale, page)` 다.** 둘은 제목·설명만 다르고 나머지가 같아서, 각자 적어 두면 한쪽만 고치게 된다. 새 정책 페이지를 붙이면 `seo.ts` 의 `POLICY_PATHS` 에 한 줄 더한다.
-- **기수 정보(방송 기간 날짜·최종 커플·`TVSeason`)는 나는 솔로 10·11·16·20기에서만 시험 중이다**(2026-11-16, `lib/seo.ts` 의 `SEASON_FACTS_TRIAL`). 나머지는 비교군이다 — **12월 중순 결과를 보기 전에 기수를 더하거나 다른 기수 소개 문단에 날짜를 넣지 말 것**(비교가 깨진다). **넓힌 제목(`출연진 · 인스타 · 최종 커플`)은 2026-12-01 에 되돌렸다** — 시험 네 기수의 네이버 클릭률이 모두 떨어지고 노출만 늘었다. 제목을 다시 넓히지 말 것. 판단 기준은 `docs/PROGRESS.md`, 경위와 고치기 전 출처 표는 `docs/HISTORY.md` §17.
-- **기수 상세 머리글의 프로그램 이름을 빼지 말 것.** 제목은 `나는 솔로 33기 출연진 인스타` 인데 본문에는 `33기` 와 가명뿐이라 프로그램 이름이 한 글자도 없던 적이 있다 — 주 검색어를 본문이 뒷받침하지 못하는 상태였다. 프로그램 화면과 같은 구조(프로그램 이름 한 줄 + 큰 제목)다.
-- **`site.name` 은 프로그램 이름이 아니다.** 프로그램이 하나였을 땐 `나는 솔로 출연진 인스타` 였는데, 그건 title.template·`og:site_name`·`WebSite` 이름·탐색경로 첫 칸에 다 쓰이는 값이라 프로그램이 둘이 되는 순간 사이트가 자기 이름으로 거짓말을 하게 됐다. 지금은 `누꼬 — 예능 출연진 인스타` 다. 프로그램 이름은 프로그램·기수 화면의 제목이 진다(둘 다 `title: { absolute }` 라 사이트 이름이 뒤에 또 붙지 않는다).
-
-**`/llms.txt`·`/llms-full.txt` 는 sitemap 과 같은 방식이다**(2026-11-20, `lib/llms.ts`). 빌드 때 데이터로 굽고(`force-static`), 싣는 화면은 `isProgramIndexable`·`isIndexable` 로 sitemap 과 같이 거른다. 한국어 원문 한 벌이다.
-- **인스타 핸들을 싣지 않는다.** 일반인 수백 명의 계정을 한 파일로 묶으면 통째로 긁어 가기 쉬운 목록이 된다 — 계정은 기수 화면이 한 기수씩 말한다.
-- **방송 기간 날짜를 싣지 않는다** — 기수 정보 시험(`SEASON_FACTS_TRIAL`)의 비교군이 깨진다. 시험이 끝나면 다시 본다.
-- 주요 AI 검색이 이 파일을 읽는다는 공식 확인은 아직 없다. 점검 도구(GEO 진단)의 빈칸을 메우는 값싼 장치로 둔 것이다.
-
-**외부 점검 도구가 403·0점을 내면 Vercel 의 봇 확인부터 의심한다**(2026-11-20). 데이터센터에서 도는 점검기는 Vercel 의 기본 완화(`x-vercel-mitigated: challenge`, 제목 `Vercel Security Checkpoint`)에 걸려 진짜 페이지 대신 확인 화면을 채점한다 — GEO·보안 헤더·구조화 데이터 세 결과가 한꺼번에 그렇게 나왔다. 프로젝트 방화벽 규칙은 없고, 진짜 크롤러(공식 IP 대역)와 일반 요청은 200 이다. 구조화 데이터는 Google 리치 결과 테스트·`validator.schema.org`, 헤더는 `curl -sI` 로 직접 본다.
-
-**네이버 서치어드바이저의 "Alt 속성 누락" 은 고치지 않는다**(2026-12-04, 사용자 결정 — 기수 상세·프로그램 화면 22개). 걸린 건 일부러 비운 `alt=""` 다: 흐린 포스터 빛(장식, `aria-hidden` 상자 안), 기수 이름 옆 작은 포스터(옆에 프로그램 이름이 글자로 있다), 앞 기수 판 얼굴 원(링크 안에 글자가 있다), 투표 후보 사진(옆에 가명이 있다). W3C 지침대로 장식이거나 옆 글자와 같은 말을 하는 그림은 비우는 게 정석이다 — 채우면 스크린리더가 같은 말을 두 번 읽고 링크 이름이 길어진다. 네이버 진단은 이 구분 없이 빈 값을 다 세고, 색인 제외·수집 제한은 없다. **정보를 주는 그림(출연진 카드 사진 `{alias} 사진`, 프로그램 포스터 `{program} 포스터`)에는 설명을 단다** — 새 이미지를 붙일 때 이 둘 중 어느 쪽인지로 정한다.
-
-**IndexNow 가 바뀐 페이지를 Bing·네이버에 알린다**(2026-11-03, `scripts/indexnow.mjs` + `.github/workflows/indexnow.yml`). 구글은 IndexNow 를 안 받아서 sitemap 그대로다. DuckDuckGo 는 제출 창구가 없고 Bing 색인을 쓴다 — DuckDuckGo 노출을 늘리려면 Bing 을 본다.
-- **보내는 건 빌드가 아니라 한 시간마다 도는 Actions 다.** 빌드 중에 보내면 크롤러가 아직 옛 화면을 받아 간다. "사이트에 반영" 이 Deploy Hook 이라 GitHub 가 배포의 끝을 모르므로, 라이브 sitemap 을 지난번 스냅숏과 비교해 `lastmod` 가 바뀐 주소만 보낸다. **그래서 sitemap 의 `lastmod` 를 빌드 시각으로 바꾸지 말 것** — 매시간 전 주소를 다시 보내게 되고, 바뀌지 않은 주소를 계속 보내면 엔진이 그 신호를 믿지 않는다.
-- **키는 두 곳이 짝이다** — `public/<키>.txt`(내용이 키 그대로)와 스크립트의 `KEY`. 한쪽만 바꾸면 엔진이 403 을 준다. 도메인을 옮기면 스크립트의 `HOST` 도 같이 고친다(`lib/site.ts` 를 못 읽는 Node 스크립트라 따로 적혀 있다).
-
-**검색엔진 등록(Google Search Console·네이버 서치어드바이저·Bing Webmaster Tools)은 커스텀 도메인을 연결한 뒤에 한다.** 코드가 아니라 운영이고, 검증과 색인이 호스트네임 단위로 쌓여서 순서를 바꾸면 같은 일을 두 번 한다. 경위는 `docs/HISTORY.md` §3. 이 프로젝트는 2026-08-24 에 실제로 밟았다 — 절차는 바로 아래에 있고, 다음에 도메인을 옮길 때도 같은 순서를 따른다.
-
-### 커스텀 도메인을 연결할 때
-
-**코드는 고칠 게 없다.** `lib/site.ts` 가 도메인을 정하는 유일한 곳이고, canonical·hreflang·sitemap·robots·JSON-LD·OG 이미지가 전부 그 값을 따라간다. 할 일은 Vercel 설정과 검색엔진 콘솔 쪽이다.
-
-1. **`NEXT_PUBLIC_SITE_URL` 을 Production 환경변수로 준다**(`https://www.nukko.net`). **"Primary 도메인 지정" 같은 설정은 Vercel 에 없다** — `VERCEL_PROJECT_PRODUCTION_URL` 은 [문서](https://vercel.com/docs/environment-variables/system-environment-variables)대로 **"가장 짧은 커스텀 도메인"을 자동으로** 고른다. apex 와 `www` 를 함께 등록하면 짧은 쪽은 언제나 apex 인데, apex 는 `www` 로 308 하는 리다이렉트 전용이라 그대로 두면 canonical·sitemap 이 **열면 딴 데로 튕기는 주소**를 가리킨다. 그래서 이 프로젝트는 자동값에 기대지 않고 못박는다 — `NEXT_PUBLIC_SITE_URL` 은 원래 "Vercel 밖에 배포할 때"용이었지만, 이 구성에서는 Vercel 위에서도 필요하다.
-2. **배포 후 `curl https://<새도메인>/sitemap.xml` 로 `<loc>` 을 확인한다.** 여기가 옛 도메인으로 나오면 프로젝트 설정에서 시스템 환경변수 접근이 꺼진 것이다(`lib/site.ts` 주석). 이건 에러 없이 조용히 틀리는 종류라 눈으로 봐야 안다.
-3. **그 다음이 검색엔진 등록이다.** 세 곳 다 등록 → sitemap 제출 순이다. `.vercel.app` 을 GSC 에 이미 등록해 뒀다면 주소 변경 도구를 쓰고, 안 했다면 새 도메인만 새로 등록하면 된다. 네이버는 주소 변경 도구가 없어서 어느 쪽이든 새로 등록이다.
-4. **소유 확인 코드가 필요하면 `metadata.verification` 이다**(루트 레이아웃). 구글은 도메인 속성 + DNS TXT 라 코드에 안 남지만, 네이버는 DNS 방식이 없어서 붙어 있다 — 값은 `lib/site.ts` 의 `NAVER_SITE_VERIFICATION`. **Bing 은 "Import from Google Search Console"** 을 쓰면 구글 쪽 확인을 그대로 물려받아서 코드도 새 값도 필요 없다 — 그게 안 될 때만 네이버처럼 메타 태그 방식으로 간다. 세 곳 다 HTML 파일 업로드 방식도 받는데, 그건 `public/` 에 그대로 넣으면 된다.
-
-배포 후 확인은 `validator.schema.org`(타입을 안 가린다)와 `search.google.com/test/rich-results`(탐색경로만 잡힌다 — `WebSite`·`ItemList` 가 여기서 안 보이는 건 정상이다) 두 곳이다.
+- **판단은 `lib/seo.ts` 한 곳이다.** 색인 여부(`isIndexable`·`isProgramIndexable`·`isEpisodeIndexable`)는 `robots: noindex, follow` 와 sitemap 제외를 **같이** 건다 — 하나만 하면 어긋난다.
+- **`openGraph` 를 정의하는 페이지는 `openGraphBase(locale)` 를 펼치는 것으로 시작한다** — metadata 가 얕게 병합돼 `og:site_name`·`og:locale` 이 조용히 빠진다.
+- **JSON-LD 는 화면에 이미 있는 것만 옮긴다.** `ItemList` 에는 `found` 인 사람만.
+- **언어 없는 경로를 리터럴로 적지 않는다** — `links.ts` 의 경로 함수가 canonical·hreflang·sitemap 의 한 벌이다.
+- **기수 정보 시험(`SEASON_FACTS_TRIAL`, 나는 솔로 10·11·16·20기)이 12월 중순 결과를 볼 때까지** 기수를 더하거나 다른 기수 소개에 날짜를 넣지 않는다. 넓힌 제목(`출연진 · 인스타 · 최종 커플`)은 되살리지 않는다.
+- **sitemap 의 `lastmod` 를 빌드 시각으로 바꾸지 않는다** — IndexNow 가 매시간 전 주소를 다시 보내게 된다.
+- **기수 상세 머리글의 프로그램 이름을 빼지 않는다.** `site.name` 은 프로그램 이름이 아니다.
+- **네이버 "Alt 속성 누락" 은 고치지 않는다**(사용자 결정) — 장식·옆 글자와 같은 말을 하는 그림은 `alt=""` 가 맞다.
+- **도메인은 `lib/site.ts` 한 곳이다.** 옮길 때는 `docs/SEO.md` 의 "커스텀 도메인을 연결할 때" 순서를 따른다.
 
 ## 코드 규칙
 
@@ -358,6 +332,7 @@ Next.js 16 App Router + Tailwind v4 + shadcn/ui, pnpm. `params` 는 Promise 라 
 | [`docs/PROGRESS.md`](docs/PROGRESS.md) | 지금 상태 + 진행 중이거나 해야 할 일 |
 | [`docs/HISTORY.md`](docs/HISTORY.md) | 끝난 작업의 경위 |
 | [`docs/DAILY_LOG.md`](docs/DAILY_LOG.md) | 노션 운영 일지 — 날마다의 방문자와 그날 한 일 |
+| [`docs/SEO.md`](docs/SEO.md) | 검색 노출의 규칙과 이유 — canonical·sitemap·OG·JSON-LD·IndexNow·도메인 연결. 검색엔진에 보이는 것을 고치기 전에 먼저 본다 |
 | [`docs/SEARCH_CRITERIA.md`](docs/SEARCH_CRITERIA.md) | 네이버·구글의 SEO·AEO 기준 — 공식 글 원문·실측·추정을 나눠 정리. 검색 노출을 손대기 전에 먼저 본다 |
 | [`docs/VOTE.md`](docs/VOTE.md) | 시청자 투표의 전체 흐름 — 빌드·들어오는 길·화면 상태·API·SQL·캐시·운영. 투표를 고치기 전에 먼저 본다 |
 | 이 파일 | 앞으로도 지켜야 할 규칙 |
@@ -371,7 +346,7 @@ Next.js 16 App Router + Tailwind v4 + shadcn/ui, pnpm. `params` 는 Promise 라 
 ### 배포·도메인
 
 - 화면은 전부 정적이다 — 방문자 요청에 도는 건 `/` 를 언어로 보내는 proxy 와, 시청자 투표 화면이 브라우저에서 부르는 API(아래 "시청자 투표")뿐이다. Vercel 에 배포돼 있다 — https://www.nukko.net (Cloudflare Registrar 등록·DNS). 프록시는 **DNS only** 로 둔다 — 주황 구름을 켜면 Vercel 검증·SSL 발급이 막히고 Bot Fight Mode 가 크롤러를 자른다.
-- 도메인은 `lib/site.ts` 한 곳에서 정해진다. **`NEXT_PUBLIC_SITE_URL`(Production)에 `https://www.nukko.net` 을 박아 뒀다** — Vercel 자동값(`VERCEL_PROJECT_PRODUCTION_URL`)은 "가장 짧은 커스텀 도메인"을 고르는데, 그러면 리다이렉트 전용인 apex(`nukko.net`)가 뽑힌다. 이유는 위 "커스텀 도메인을 연결할 때" 1번에 있다.
+- 도메인은 `lib/site.ts` 한 곳에서 정해진다. **`NEXT_PUBLIC_SITE_URL`(Production)에 `https://www.nukko.net` 을 박아 뒀다** — Vercel 자동값(`VERCEL_PROJECT_PRODUCTION_URL`)은 "가장 짧은 커스텀 도메인"을 고르는데, 그러면 리다이렉트 전용인 apex(`nukko.net`)가 뽑힌다. 이유는 `docs/SEO.md` 의 "커스텀 도메인을 연결할 때" 1번에 있다.
 - **Vercel 은 Pro 플랜이다**(2026-11-20 — Hobby 한도로 사이트가 멈춘 뒤 바꿨다, [HISTORY §23](docs/HISTORY.md)). 월 $20(부가세 포함 $22)에 사용량 크레딧 $20 이 들어 있다. **같은 팀에 trend-now(keywi.kr)가 있어 한도·예산·크레딧을 함께 쓴다** — Hobby 한도는 계정 단위라 keywi 가 CDN 요청을 다 쓰면서 누꼬까지 멈췄다.
   - **크레딧을 넘으면 돈을 더 내지 않고 사이트를 멈춘다**(사용자 결정). Settings → Billing → Spend Management 의 팀 예산 **$1** + "Pause production deployments" 다. 팀 예산은 크레딧을 **넘은** 사용량만 센다 — $20 으로 잡으면 크레딧까지 합쳐 $40 을 쓴다. 멈추면 팀의 전 프로젝트가 503(`DEPLOYMENT_PAUSED`)이고, 예산을 올리거나 다음 결제 주기가 와야 풀린다. **사이트가 갑자기 503 이면 여기부터 본다.**
   - **Flat Rate CDN 은 껐다** — 켜 두면 포함량(요청 1M·1TB)을 넘은 달 다음 주기부터 월 $20 단계로 저절로 올라간다. 끄면 넘은 만큼 크레딧에서 깎이고, 크레딧을 넘으면 위 예산이 사이트를 멈춘다.
@@ -445,7 +420,7 @@ Next.js 16 App Router + Tailwind v4 + shadcn/ui, pnpm. `params` 는 Promise 라 
   - **기수 화면의 회차별 정리는 그대로 둔다** — 4개 기수 시험이 끝나기 전에(12월 중순까지 늘었다) 목록 + 링크로 줄이지 말 것(`docs/PROGRESS.md`).
   - **네이버 블로그와 같은 문장을 올리지 않는다.** 사이트에 전체를 먼저 올리고 블로그는 줄인 글에 링크를 건다 — 같은 글이면 먼저 색인된 쪽이 원본으로 잡힌다.
 - **회차마다 출처 기사를 적는다**(2026-12-04, 회차의 `sources` — 언론사·기사 날짜·주소). 그 글을 쓰며 읽은 방송 뒤 기사만이다(예고 기사는 안 넣는다). 글 끝에 링크 목록으로 나가고 `Article` 의 `citation` 이 된다 — 출처 없는 기사 요약이 두 엔진이 가장 먼저 거르는 글이라서다(`docs/SEARCH_CRITERIA.md` "누꼬 점검"). 출처가 빈 회차는 예전 한 줄로 떨어진다. 블로그 원고의 기사 링크 줄과 같은 값이다.
-- **작성·수정 날짜는 DB 트리거가 매긴다**(`season_episodes.created_at`·`updated_at`). 글 머리 날짜, `Article` 의 `datePublished`·`dateModified`, sitemap 의 회차 `lastmod` 가 같은 값이다 — **손으로 고치거나 빌드 시각으로 바꾸지 말 것**(최신성 조작이 된다). 2026-12-04 이전 460회차는 초안 JSON 의 git 이력으로 채웠다. **이 기능은 기수 화면에 넣지 않았다** — 4개 기수 시험(12-15)의 비교군이 깨진다.
+- **작성·수정 날짜는 DB 트리거가 매긴다**(`season_episodes.created_at`·`updated_at`). 글 끝 날짜 한 줄(고쳤으면 `최종 수정`, 아니면 `작성` — 하나만), `Article` 의 `datePublished`·`dateModified`, sitemap 의 회차 `lastmod` 가 같은 값이다. **글 머리에는 방송일만 둔다** — 방송·작성·수정 세 날짜를 머리 한 줄에 늘어놓은 것이 반려됐다(2026-12-04) — **손으로 고치거나 빌드 시각으로 바꾸지 말 것**(최신성 조작이 된다). 2026-12-04 이전 460회차는 초안 JSON 의 git 이력으로 채웠다. **이 기능은 기수 화면에 넣지 않았다** — 4개 기수 시험(12-15)의 비교군이 깨진다.
 - 초안은 nukko-admin-api `scripts/season_episodes.json` + `import_season_episodes`(이미 있는 날짜는 건너뛴다), 고칠 때는 관리자 화면 "회차별 정리" 다.
 
 ### 광고 (구글 애드센스)
