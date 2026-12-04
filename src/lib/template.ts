@@ -13,3 +13,13 @@ export function fill(
     key in values ? String(values[key]) : whole,
   );
 }
+
+/**
+ * 숫자와 바로 뒤 한글 단위(`1기`·`40대`) 사이에 단어 결합자(U+2060)를 넣어 그 사이에서
+ * 줄이 안 바뀌게 한다. `break-keep` 은 문단 전체를 어절 단위로 바꿔 다른 줄까지 밀어서
+ * 반려됐다(2026-12-04) — 나머지 줄바꿈은 그대로 두고 "1 / 기부터" 만 막는다.
+ * 화면에 그릴 때만 쓴다(메타·JSON-LD 에 보이지 않는 글자가 섞이지 않게).
+ */
+export function keepNumberWithUnit(text: string): string {
+  return text.replaceAll(/(\d)(?=[가-힣])/g, "$1\u2060");
+}
