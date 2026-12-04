@@ -13,7 +13,7 @@ import { getDictionary, isLocale } from "@/lib/i18n";
 import { aboutHref, faqHref, takedownHref } from "@/lib/links";
 import { breadcrumbSchema, policyMetadata } from "@/lib/seo";
 
-/** 문단 사이의 목록. 상태·근거·제외 세 곳이 같은 모양이라 한 번만 적는다. */
+/** 문단 사이의 목록. 상태·근거·제외·회차 글 순서가 같은 모양이라 한 번만 적는다. */
 const LIST = "mt-3 flex list-disc flex-col gap-2 pl-5";
 const LIST_ITEM = "text-[13.5px] leading-[1.75] text-muted-foreground";
 
@@ -85,6 +85,19 @@ export default async function Page({ params }: PageProps<"/[lang]/about">) {
 
       <h2 className={POLICY_HEADING}>{about.photoHeading}</h2>
       <p className={POLICY_BODY}>{about.photo1}</p>
+
+      {/* 회차 글이 어떻게 만들어지는지 — AI 초안을 사람이 읽고 고친다는 사실을 밝힌다
+          (구글이 "어떻게 만들었나" 가 궁금할 글에 권하는 공개, docs/SEARCH_CRITERIA.md 점검 5번). */}
+      <h2 className={POLICY_HEADING}>{about.recapHeading}</h2>
+      <p className={POLICY_BODY}>{about.recap1}</p>
+      <ul className={LIST}>
+        {about.recapSteps.map((line) => (
+          <li key={line} className={LIST_ITEM}>
+            {line}
+          </li>
+        ))}
+      </ul>
+      <p className={POLICY_BODY}>{about.recap2}</p>
 
       <h2 className={POLICY_HEADING}>{about.programsHeading}</h2>
       <p className={POLICY_BODY}>{about.programs1}</p>
