@@ -71,7 +71,9 @@ public/cast/                         출연진 사진 — profileImageUrl 이 �
 public/ads.txt                       애드센스 판매자 선언 — lib/site.ts 의 ADSENSE_CLIENT_ID 와 pub 번호가 같아야 한다
 vercel.json · scripts/vercel-ignore-build.sh  미리보기는 안 짓고, 운영도 문서만 바뀐 커밋은 건너뛴다(`docs/OPERATIONS.md` 의 "배포·도메인")
 public/<키>.txt · scripts/indexnow.mjs  IndexNow 키 파일과 알림 스크립트 — 매시간 .github/workflows/indexnow.yml 이 돌린다(`docs/SEO.md`)
-docs/PROGRESS.md · HISTORY.md        지금 상태·할 일 / 끝난 작업의 경위 — 아래 "진행 상황과 작업 기록"
+docs/README.md                       문서 지도 — 종류별(상황판·백로그·절차서·규칙·조사·기록) + 어디에 적나
+docs/PROGRESS.md · BACKLOG.md · WEEKLY.md  상황판 / 할 일 자세히 / 매주 회차 글 절차와 진행 표 — 아래 "진행 상황과 작업 기록"
+docs/HISTORY.md · history/           끝난 작업의 경위 — 목차와 기간별 파일
 docs/DAILY_LOG.md                    노션 운영 일지(하루 한 줄 — 방문자·유입·한 일·원인) 쓰는 법. scripts/daily-metrics.sh 가 숫자를 뽑는다
 ```
 
@@ -248,23 +250,22 @@ Next.js 16 App Router + Tailwind v4 + shadcn/ui, pnpm. `params` 는 Promise 라 
 
 ## 진행 상황과 작업 기록 — `docs/`
 
-**작업을 시작하기 전에 [`docs/PROGRESS.md`](docs/PROGRESS.md) 를 먼저 본다.** 문서는 이렇게 나뉜다:
+**작업을 시작하기 전에 [`docs/PROGRESS.md`](docs/PROGRESS.md)(상황판) 를 먼저 본다. 문서 전체 지도는 [`docs/README.md`](docs/README.md) 다** — 무엇이 어느 문서에 있는지, 일을 끝내면 어디에 적는지가 거기 있다. 문서는 종류로 나뉜다:
 
-| 문서 | 담는 것 |
+| 종류 | 문서 |
 |---|---|
-| [`docs/PROGRESS.md`](docs/PROGRESS.md) | 지금 상태 + 진행 중이거나 해야 할 일 |
-| [`docs/HISTORY.md`](docs/HISTORY.md) | 끝난 작업의 경위 |
-| [`docs/DAILY_LOG.md`](docs/DAILY_LOG.md) | 노션 운영 일지 — 날마다의 방문자와 그날 한 일 |
-| [`docs/DESIGN.md`](docs/DESIGN.md) | 화면 모양의 규칙과 반려 이력 — 폭·색·면·활자·카드·브랜드. 화면을 고치기 전에 먼저 본다 |
-| [`docs/OPERATIONS.md`](docs/OPERATIONS.md) | 운영 규칙 — 배포·계정·삭제 요청·직업·회차별 정리·광고·투표·검색 |
-| [`docs/SEO.md`](docs/SEO.md) | 검색 노출의 규칙과 이유 — canonical·sitemap·OG·JSON-LD·IndexNow·도메인 연결. 검색엔진에 보이는 것을 고치기 전에 먼저 본다 |
-| [`docs/SEARCH_CRITERIA.md`](docs/SEARCH_CRITERIA.md) | 네이버·구글의 SEO·AEO 기준 — 공식 글 원문·실측·추정을 나눠 정리. 검색 노출을 손대기 전에 먼저 본다 |
-| [`docs/VOTE.md`](docs/VOTE.md) | 시청자 투표의 전체 흐름 — 빌드·들어오는 길·화면 상태·API·SQL·캐시·운영. 투표를 고치기 전에 먼저 본다 |
-| 이 파일 | 앞으로도 지켜야 할 규칙 |
+| 상황판 — 지금 상태·날짜 걸린 일·결정 대기, 한 화면 | [`docs/PROGRESS.md`](docs/PROGRESS.md) |
+| 백로그 — 할 일·지켜보는 것의 자세한 내용(영역별) | [`docs/BACKLOG.md`](docs/BACKLOG.md) |
+| 절차서 — 반복하는 일과 "어디까지 했나" | [`docs/WEEKLY.md`](docs/WEEKLY.md)(매주 회차 글) · [`docs/DAILY_LOG.md`](docs/DAILY_LOG.md)(노션 운영 일지) · [`src/data/README.md`](src/data/README.md) · [`marketing/블로그.md`](marketing/블로그.md) |
+| 규칙 — 앞으로도 지킬 것 | 이 파일 · [`docs/DESIGN.md`](docs/DESIGN.md) · [`docs/SEO.md`](docs/SEO.md) · [`docs/OPERATIONS.md`](docs/OPERATIONS.md) · [`docs/VOTE.md`](docs/VOTE.md) · [`docs/SECURITY.md`](docs/SECURITY.md) |
+| 조사 | [`docs/SEARCH_CRITERIA.md`](docs/SEARCH_CRITERIA.md) · [`PLANNING.md`](PLANNING.md) |
+| 기록 — 끝난 일의 경위 | [`docs/HISTORY.md`](docs/HISTORY.md)(목차) → `docs/history/` · [`marketing/누꼬_홍보_진행일지.md`](marketing/누꼬_홍보_진행일지.md) |
 
-- 일을 끝내면 PROGRESS 에서 빼고 HISTORY 로 옮긴다. PROGRESS 에 줄 친(`~~완료~~`) 항목을 쌓아 두지 않는다.
-- 끝난 일에서 **앞으로도 지켜야 할 규칙**이 나왔으면 그건 HISTORY 가 아니라 이 파일이나 그 주제의 문서(`DESIGN`·`OPERATIONS`·`SEO`·`VOTE`)에 적는다. 경위는 HISTORY, 규칙은 거기. 어기면 사고가 나는 한 줄이면 이 파일의 요약에도 올린다.
-- PROGRESS 의 "마지막 갱신" 날짜를 함께 옮긴다.
+- **사실 하나는 한 문서에만 적는다.** 다른 문서는 링크한다. 2026-12-04 에 PROGRESS 만 보고 이미 쓴 회차 글 세 편을 할 일로 안내했다 — 진행은 홍보 일지에만 있었다. 그래서 매주 일의 진행은 `WEEKLY.md` "어디까지 썼나" 표 한 곳이다.
+- **"지금 뭐 해야 해" 에 답하기 전에** `PROGRESS.md` "날짜가 걸린 일" 과 `WEEKLY.md` "어디까지 썼나" 를 본다. 둘이 어긋나면(날짜가 지났는데 표가 그대로면) 일지·DB 로 확인하고 표부터 고친다.
+- 일을 끝내면 상황판·백로그에서 지우고, 경위는 그 달 `docs/history/` 파일 끝에 새 § 로 붙인다(**예전 절에 덧붙이지 않는다** — 날짜순이 깨진다). 줄 친(`~~완료~~`) 항목을 쌓아 두지 않는다.
+- 끝난 일에서 **앞으로도 지켜야 할 규칙**이 나왔으면 그건 기록이 아니라 이 파일이나 그 주제의 문서(`DESIGN`·`OPERATIONS`·`SEO`·`VOTE`)에 적는다. 어기면 사고가 나는 한 줄이면 이 파일의 요약에도 올린다.
+- `PROGRESS.md`·`WEEKLY.md` 의 "마지막 갱신" 날짜를 함께 옮긴다.
 
 ## 운영 규칙 — `docs/OPERATIONS.md`
 
