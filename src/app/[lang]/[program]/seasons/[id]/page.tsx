@@ -42,7 +42,7 @@ import {
   seasonSchema,
   showsSeasonFacts,
 } from "@/lib/seo";
-import { getCoverage, getFinalCouples } from "@/lib/types";
+import { getCoverage, getFinalCouples, hasAiringFacts } from "@/lib/types";
 import { votableEpisode } from "@/lib/vote";
 
 /**
@@ -346,6 +346,12 @@ export default async function Page({
                   {season.cast.length}
                 </span>
               </GroupHeading>
+              {/* 카드의 나이·직업은 방송 때 값이다 — 옛 기수를 지금 나이로 읽지 않게 한 번만 알린다. */}
+              {hasAiringFacts(season.cast) && (
+                <p className="gutter -mt-1.5 pb-3.5 text-[13px] text-muted-foreground">
+                  {dict.season.castAsOf}
+                </p>
+              )}
               <div className="gutter grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 lg:gap-5">
                 {season.cast.map((member) => (
                   <CastCard

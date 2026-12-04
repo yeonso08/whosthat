@@ -212,6 +212,14 @@ export type Program = {
 /** 한 기수의 계정 확인 현황. 목록·상세 양쪽에서 같은 계산을 쓰려고 뽑아 둔다. */
 export type Coverage = Record<AccountStatus, number> & { total: number };
 
+/**
+ * 방영 당시 나이·직업이 한 사람이라도 있는지. 둘 다 방송 때 값으로 고정돼 해가 바뀌어도
+ * 안 바뀐다 — 기수 상세가 "방영 당시 기준" 줄을 걸지 이걸로 정한다(없는 기수엔 안 건다).
+ */
+export function hasAiringFacts(cast: CastMember[]): boolean {
+  return cast.some((member) => Boolean(member.ageAtAiring || member.occupation));
+}
+
 export function getCoverage(cast: CastMember[]): Coverage {
   // AccountStatus 에 상태가 늘면 이 리터럴에서 컴파일 에러가 난다.
   // 새 상태가 어디에도 안 세어진 채 조용히 지나가는 걸 막는 장치다.
