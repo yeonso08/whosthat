@@ -79,9 +79,15 @@ function pickLocale(header: string | null): Locale {
  * - 점 없는 특수 주소 — `icon`·`apple-icon`(파비콘·앱 아이콘), `_next`(화면 파일),
  *   `_vercel`(분석 스크립트), `__nextjs`(dev 서버). `src/app` 바로 아래에 점 없는
  *   주소를 새로 만들면 여기에 더한다.
+ * - **16자리 16진수로 시작하는 주소** — 운영에서 Vercel Web Analytics·Speed Insights 는
+ *   `/_vercel/` 이 아니라 프로젝트마다 정해진 무작위 경로로 수집한다
+ *   (`NEXT_PUBLIC_VERCEL_OBSERVABILITY_BASEPATH`, 2026-12-07 에는
+ *   `/9751f114f33e5aac/view`·`/bc23a42a0c227d6d/vitals` — 일주일 2만 건). 점이 없어서
+ *   이걸 빼지 않으면 `/ko/…/view` 로 보내 방문자 집계가 끊긴다. 값이 바뀔 수 있어
+ *   모양으로 뺀다.
  */
 export const config = {
   matcher: [
-    "/((?!(?:ko|en|ja)(?:/|$)|(?:icon|apple-icon)$|_next/|_vercel/|__nextjs|.*\\..*).*)",
+    "/((?!(?:ko|en|ja)(?:/|$)|(?:icon|apple-icon)$|_next/|_vercel/|__nextjs|[0-9a-f]{16}/|.*\\..*).*)",
   ],
 };

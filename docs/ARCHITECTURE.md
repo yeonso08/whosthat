@@ -85,7 +85,7 @@ Next.js 16 App Router + Tailwind v4 + shadcn/ui, pnpm. `params` 는 Promise 라 
   - 언어가 맞는 주소 안의 `notFound()`(없는 프로그램·기수·회차) → 그대로 그 화면.
   - 언어는 맞는데 어느 화면에도 안 맞는 주소(`/ko/vote/x`) → `[lang]/[...rest]` 가 받아 `notFound()`. 이게 없으면 `[lang]` 밖의 Next 기본 404 가 된다.
   - 언어가 없거나 틀린 주소(`/dzdzd`) → `proxy.ts` 가 브라우저 언어를 붙여(`/ko/dzdzd`) 위 둘 중 하나로 보낸다. 언어 없이 공유된 `/i-am-solo/seasons/s34` 도 그래서 열린다. Microsoft Learn 과 Next 다국어 가이드가 쓰는 방식이다.
-  - **점(`.`)이 든 주소는 문지기가 건너뛴다** — `robots.txt`·`sitemap.xml`·`llms.txt`·`rss.xml`·`ads.txt`·IndexNow 키 같은 파일에 언어를 붙이면 깨진다. 그래서 없는 파일(`/robotss.txt`·`/xmlrpc.php`·`/favicon.ico`)은 Next 기본 404 그대로다. 파일 이름을 하나씩 적는 방식은 새 파일을 안 적으면 조용히 깨져서 안 썼다. 점 없는 특수 주소(`icon`·`apple-icon`·`_next`·`_vercel`)는 matcher 에 이름으로 적혀 있다 — `src/app` 바로 아래에 점 없는 주소를 새로 만들면 거기에 더한다.
+  - **점(`.`)이 든 주소는 문지기가 건너뛴다** — `robots.txt`·`sitemap.xml`·`llms.txt`·`rss.xml`·`ads.txt`·IndexNow 키 같은 파일에 언어를 붙이면 깨진다. 그래서 없는 파일(`/robotss.txt`·`/xmlrpc.php`·`/favicon.ico`)은 Next 기본 404 그대로다. 파일 이름을 하나씩 적는 방식은 새 파일을 안 적으면 조용히 깨져서 안 썼다. 점 없는 특수 주소(`icon`·`apple-icon`·`_next`·`_vercel`)는 matcher 에 이름으로 적혀 있다. **16자리 16진수로 시작하는 주소도 뺀다** — 운영의 Vercel Web Analytics·Speed Insights 는 프로젝트마다 무작위 경로(`/9751f114f33e5aac/view`)로 수집하는데 점이 없어서, 빼지 않으면 언어를 붙여 보내 방문자 집계가 끊긴다(로컬 빌드에는 없어서 운영 요청 기록에서 찾았다) — `src/app` 바로 아래에 점 없는 주소를 새로 만들면 거기에 더한다.
   - `global-not-found.tsx`(실험 기능)로 먼저 만들었다가 뺐다 — 그 파일은 주소의 언어를 못 받아 한국어로 고정됐다.
 - **언어를 감지하는 건 언어 없는 주소뿐이다.** proxy 의 matcher 가 `ko`·`en`·`ja` 로 시작하는 주소와 파일을 건너뛰어서 정상 방문은 엣지를 안 거치고 정적으로 나간다. 공유받은 `/ko/...` 링크가 읽는 사람 브라우저 설정 때문에 다른 언어로 튀지도 않는다. 언어를 더하면 matcher 의 `ko|en|ja` 에도 더한다(빌드가 글자 그대로 읽어서 `LOCALES` 를 못 쓴다).
 - **언어 선택을 쿠키로 기억하지 않는다.** 처리방침에 "쿠키는 쓰지 않는다"고 적어 뒀다 — 편의 하나 때문에 그 문장을 거짓으로 만들지 말 것. 선택 목록이 주소를 바꾸므로 기억할 것도 없다.
