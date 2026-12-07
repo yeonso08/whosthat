@@ -141,7 +141,8 @@ export default async function RootLayout({
             {/* 상단 바는 화면 폭을 다 쓰고 본문만 컨테이너에 맞춘다 — 그래야 경계선이
           화면을 가로지르고 바가 화면의 일부로 읽힌다. */}
       <body className="flex min-h-full w-full flex-col">
-        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
+        {/* 처음 온 사람은 기기 설정(라이트·다크)을 따른다 — 전환 버튼을 누르면 그 선택이 이긴다. */}
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           {/* 본문이 남은 높이를 먹어 푸터를 화면 바닥까지 민다 — 홈처럼 짧은
               화면에서 푸터가 콘텐츠에 바로 붙으면 그 아래 빈 화면이 "덜 그려진
               페이지" 로 읽힌다. */}
