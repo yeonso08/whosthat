@@ -45,6 +45,7 @@ import { DEFAULT_LOCALE } from "@/lib/locales";
 import {
   breadcrumbSchema,
   episodeArticleSchema,
+  episodeMetaTitle,
   isEpisodeIndexable,
   openGraphBase,
 } from "@/lib/seo";
@@ -102,13 +103,7 @@ export async function generateMetadata({
   if (!found) return {};
 
   const { season, episode } = found;
-  const dict = getDictionary(found.lang);
-  const title = fill(dict.episode.metaTitle, {
-    title: episode.title,
-    program: localizeProgramName(programId, found.lang),
-    season: localizeSeason(season, found.lang).label,
-    date: formatEpisodeDate(episode.airDate, found.lang),
-  });
+  const title = episodeMetaTitle(season, episode, found.lang);
   const description = getEpisodeExcerpt(episode).slice(0, DESCRIPTION_LENGTH);
   const url = episodeHref(found.lang, programId, season.id, episode.airDate);
   // 공유 카드는 기수 것을 빌린다. 이 페이지가 `openGraph` 를 정의하면 위 세그먼트의

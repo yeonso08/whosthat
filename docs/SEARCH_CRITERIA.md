@@ -41,6 +41,18 @@
   - 사용자 혼동 콘텐츠 — 명백히 허위인 정보, 합성·생성 이미지.
   - 스팸이면 "검색 결과 노출 제외 또는 순위 하락".
 - **수집 조건**: 서치어드바이저 등록, sitemap, Yeti(네이버 검색 로봇) 허용. 순위 요인이 아니라 수집 조건이다.
+- **서치어드바이저 웹마스터 가이드 전체**(55편, 2026-12-07 직접 읽음) — 위에 없던 것만:
+  - **RSS** — 최신 글은 "본문 전체를 포함하여" RSS 로. 제출된 RSS·sitemap 을 "콘텐츠 피드" 로 보고 주기적으로 재방문한다. "사이트 최적화" 리포트가 sitemap·RSS 가 있는지를 품질 항목으로 본다. 10MB 초과·느린 응답이면 제출 불가.
+  - **제목·설명 길이** — "사이트 간단 체크" 는 메인 제목 40자·설명 80자 이내를 권한다. 개별 페이지는 "검색 결과에서 표현이 가능한 수준". 과도하게 긴 제목, 메인 제목·설명을 노출 목적으로 자주 바꾸는 것은 불이익. 검색 결과 제목·설명은 `<title>`·`description`·`og:*`·앵커 텍스트 중 엔진이 고른다.
+  - **사이트 이름(브랜드)·서브링크는 로봇이 자동으로 뽑는다** — 사이트가 지정할 수 없다. 서브링크는 웹 표준(JS 링크·`#` 주소 금지, 앵커 텍스트, alt)과 GNB·sitemap 을 권한다. 막는 건 `rel="nosublink"`·`<meta name="naver" content="nosublinks">`. 재수집 반영은 평균 7일 안쪽.
+  - **파비콘** — 정사각형 16px 이상, 96px 이상 권장. 같은 `rel` 이 둘 이상이면 반영이 안 될 수 있다. 우선순위 `shortcut icon` → `icon` → `/favicon.ico` → `apple-touch-icon`.
+  - **연관 채널** — 루트 페이지의 `Person`/`Organization` + `sameAs`(name·url·sameAs 필수). 지원 채널: 네이버 블로그·스마트스토어·지식iN·치지직·클립, 당근·스레드·인스타그램·유튜브·카카오스토리·카카오톡 채널·티스토리·틱톡·페이스북·X. 표시는 "중의성 없이 고유한 이름", "사용자 선호도가 높은" 사이트 등에서.
+  - **탐색경로(BreadcrumbList)** — `name` 은 "top"·"홈" 같은 일반어 말고 페이지를 설명하는 말로.
+  - **`nosourceinfo`** — 로봇 메타에 넣으면 AI 가 만드는 "출처설명" 을 끈다.
+  - **평판** — "신뢰할 수 있는 외부 사이트에서 여러분의 콘텐츠가 링크로 언급되는 것이 가장 중요". 같은 사이트 안 링크 10개보다 다른 사이트 10곳의 언급이 낫다. 네이버 블로그·카페 등 네이버 서비스에서 사이트를 언급하는 것을 직접 권한다. 링크 목적의 사이트에서 언급되면 불이익.
+  - **수집 요청** — 우선순위대로 처리돼 1일~몇 주. 같은 URL 을 매일 다시 넣을 필요 없고, 수집돼도 노출은 보장하지 않는다.
+  - **JS·CSS** — robots 로 막지 말 것. JS 주소에 timestamp·hash 를 넣는 것은 권하지 않는다(렌더링 서버 캐시 때문). 본문이 정적 HTML 에 있으면 영향이 작다.
+  - 그 밖에 구조화 데이터로 TVSeries(name·actor 필수)·캐러셀 ItemList(image 필수, 1페이지 1개)·Movie·Recipe 등을 받는다. 노출은 보장하지 않는다.
 
 ### 근거 없는 말
 
@@ -161,6 +173,14 @@
 
 이미 날짜가 잡힌 것: 34기 계정(12-10~), `나는솔로` 붙여쓰기·기수 정보 시험(12-15 뒤), 영어·일본어 기수 페이지 114개의 noindex 여부(구글 커뮤니티 답 뒤). 페이지 속도(Core Web Vitals)는 이번에 재지 않았다.
 
+## 누꼬 점검 (2026-12-07) — 서치어드바이저 가이드 대조
+
+라이브 사이트맵 245개 주소를 Yeti UA 로 받아 대 봤다.
+
+- **충족** — robots 전체 허용 + `Sitemap:` 줄, HTTPS, 루트 307 → `/ko`(HTTP 리다이렉트), 없는 주소 404(soft 404 아님), 245개 제목·설명 중복 0, 페이지마다 H1 하나, 설명 없는 페이지 0, JS 링크·`#` 주소 없음, 연관 채널(`Organization.sameAs` 네이버 블로그), 탐색경로 첫 칸 `누꼬`(같은 날 사이트 이름을 워드마크로 바꾸며 일반어가 아니게 됐다 — `HISTORY` §54), IndexNow, `nosourceinfo` 없음.
+- **고친 것**(`HISTORY` §55) — RSS 가 없었다 → `/rss.xml`(최신 회차 글 50편, 본문 전체)을 만들어 제출. 한국어 제목 111개 중 31개가 40자 초과, 가장 긴 6개가 전부 나솔사계 회차 글(60~65자) → 한국어 기수·회차 제목만 `나솔사계`. 홈 설명문 96자 → 76자. 파비콘 32px → 96px.
+- **하지 않은 것** — `nosourceinfo`(출처설명은 누꼬에 이롭다), 캐러셀 ItemList(사진 필수 — 일반인 사진이 검색 결과에 줄지어 뜬다), TVSeries(출연자 실명 필수), JS 파일명 해시(본문이 정적 HTML 이라 렌더링이 필요 없다). 기수 설명문은 120자대지만 80자 권장은 메인 기준이라 그대로 뒀다.
+
 ## 원문 목록
 
 네이버 공식 블로그(직접 열어 읽음, 2026-12-04)
@@ -173,6 +193,7 @@
 - 2026-07-06 [웹 콘텐츠 스팸 사례 안내](https://blog.naver.com/naver_search/224335446939)
 - 2026-10-15 [새로워진 검색 화면](https://blog.naver.com/naver_search/224442401055)
 - 서치어드바이저 [콘텐츠 작성시 권장 사항](https://searchadvisor.naver.com/guide/content-basic)
+- 서치어드바이저 [웹마스터 가이드](https://searchadvisor.naver.com/guide) 전체 — 2026-12-07 chrome-devtools 로 열어 55편을 읽었다(`/guide/<slug>` 를 같은 창에서 `fetch`). claude-in-chrome·WebFetch 는 이 도메인을 막는다. 자주 볼 것: [서브링크](https://searchadvisor.naver.com/guide/faq-sublink) · [사이트 브랜드](https://searchadvisor.naver.com/guide/faq-branding) · [콘텐츠 마크업](https://searchadvisor.naver.com/guide/markup-content) · [RSS·사이트맵 제출](https://searchadvisor.naver.com/guide/request-feed) · [사이트 최적화](https://searchadvisor.naver.com/guide/report-seo) · [파비콘](https://searchadvisor.naver.com/guide/markup-favicon) · [연관 채널](https://searchadvisor.naver.com/guide/structured-data-channel)
 
 `blog.naver.com` 은 자동 가져오기를 막는다. 브라우저(chrome-devtools)로 `m.blog.naver.com/naver_search/<글번호>` 를 열면 본문이 읽힌다. 글 목록은 같은 창에서 `m.blog.naver.com/api/blogs/naver_search/post-list?categoryNo=0&itemCount=30&page=1` 로 받는다.
 

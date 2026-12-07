@@ -13,12 +13,14 @@ import type { Metadata } from "next";
 import { BRAND_WORDMARK } from "./brand";
 import {
   fill,
+  formatEpisodeDate,
   formatFinalCouples,
   formatMetaCast,
   getDictionary,
   languageAlternates,
   localizeAlias,
   localizeProgramName,
+  localizeProgramShortName,
   localizeSeason,
   ogAlternateLocales,
   ogLocale,
@@ -36,6 +38,7 @@ import {
   PRIVACY_PATH,
   TAKEDOWN_PATH,
 } from "./links";
+import { DEFAULT_LOCALE } from "./locales";
 import {
   absoluteUrl,
   CONTACT_EMAIL,
@@ -424,6 +427,11 @@ export function seasonMetaText(
 
   // 제목은 시험 기수도 예전 그대로다(2026-12-01 에 넓힌 제목을 되돌렸다 — 위 주석).
   const title = dict.metaTitle;
+  // 제목만 짧은 이름일 수 있다(`titleProgramName`). 설명문은 정식 이름 그대로다.
+  const titleValues = {
+    ...values,
+    program: titleProgramName(season.programId, locale),
+  };
 
   // 직업이 있는 기수는 사이트 소개 대신 누가 나왔는지를 보여 준다 — `formatMetaCast`.
   // 최종 커플이 있으면 그 앞에 둔다: 모바일 검색 결과가 뒤를 자르면 명단이 먼저 잘린다.
@@ -438,7 +446,38 @@ export function seasonMetaText(
           ? dict.metaDescriptionCouples
           : dict.metaDescription;
 
-  return { title: fill(title, values), description: fill(description, values) };
+  return {
+    title: fill(title, titleValues),
+    description: fill(description, values),
+  };
+}
+
+/**
+ * 기수·회차 페이지 제목에 넣는 프로그램 이름.
+ *
+ * **한국어만 짧은 이름이다**(`나솔사계`). `나는 솔로, 그 후 사랑은 계속된다` 가 들어가면
+ * 솔로민박 제목이 45자, 회차 글 제목이 60자를 넘는다 — 네이버는 과도하게 긴 제목을
+ * 불이익으로 적었다(2026-12-07, `docs/SEO.md`). 영어·일본어는 정식 이름이 짧고, 짧은
+ * 이름(`Love Goes On`)으로 줄이면 `I Am SOLO` 가 빠진다.
+ */
+function titleProgramName(programId: string, locale: Locale): string {
+  return locale === DEFAULT_LOCALE
+    ? localizeProgramShortName(programId, locale)
+    : localizeProgramName(programId, locale);
+}
+
+/** 회차 글의 제목 — 페이지 `<title>` 과 RSS 항목이 같은 문자열을 쓴다. */
+export function episodeMetaTitle(
+  season: Season,
+  episode: Episode,
+  locale: Locale,
+): string {
+  return fill(getDictionary(locale).episode.metaTitle, {
+    title: episode.title,
+    program: titleProgramName(season.programId, locale),
+    season: localizeSeason(season, locale).label,
+    date: formatEpisodeDate(episode.airDate, locale),
+  });
 }
 
 /**
