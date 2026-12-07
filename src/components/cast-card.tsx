@@ -41,20 +41,10 @@ const CARD_SIZES =
 const NAME_TAG_TILT = "-rotate-[1.5deg]";
 
 /**
- * 명찰 — 사진 칸 아래 경계에 걸친 흰 가명 명찰(아래 `CastCard` 의 주석). 404 화면의
- * 빈 카드(`NotFoundView`)도 같은 명찰을 단다.
- */
-export const NAME_TAG = `absolute bottom-0 left-3 z-[1] flex max-w-[calc(100%-1.5rem)] translate-y-1/2 items-baseline gap-1.5 rounded-[6px] bg-white px-2.5 py-1 text-black shadow-[0_1px_0_rgb(0_0_0/0.06),0_6px_14px_-6px_rgb(0_0_0/0.45)] ring-1 ring-black/[0.06] ${NAME_TAG_TILT}`;
-
-/** 명찰 안 이름 글자. */
-export const NAME_TAG_TEXT =
-  "truncate text-[17px] leading-tight font-extrabold tracking-[-0.03em] lg:text-[18px]";
-
-/**
  * 사진 칸의 비율. 인물 사진이 서는 세로 4:5 — 정사각 원본(600×600)의 양옆을
  * 조금 자르고 얼굴은 그대로 남는다.
  */
-export const PHOTO_ASPECT = "aspect-[4/5]";
+const PHOTO_ASPECT = "aspect-[4/5]";
 
 /**
  * 검색 결과에서 앵커로 내려왔을 때 카드가 화면 맨 위에 딱 붙지 않게 띄운다.
@@ -131,8 +121,10 @@ export async function CastCard({ member, earlier }: CardProps) {
             사진 위에 글자를 얹지 않으면서도 이름이 사진에 붙어 있게 한다.
             현실의 물건이라 테마를 따라 뒤집지 않는다(다크에서도 흰 명찰). 살짝
             기운 건 손으로 단 느낌이다 — 더 기울이면 장난스러워진다. */}
-        <span className={NAME_TAG}>
-          <span className={NAME_TAG_TEXT}>
+        <span
+          className={`absolute bottom-0 left-3 z-[1] flex max-w-[calc(100%-1.5rem)] translate-y-1/2 items-baseline gap-1.5 rounded-[6px] bg-white px-2.5 py-1 text-black shadow-[0_1px_0_rgb(0_0_0/0.06),0_6px_14px_-6px_rgb(0_0_0/0.45)] ring-1 ring-black/[0.06] ${NAME_TAG_TILT}`}
+        >
+          <span className="truncate text-[17px] leading-tight font-extrabold tracking-[-0.03em] lg:text-[18px]">
             {alias}
           </span>
           {/* 나이는 명찰 안, 이름 옆이다 — 방송 자막이 "영수(34)" 처럼 이름에
