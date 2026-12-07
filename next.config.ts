@@ -9,6 +9,13 @@ const FIRST_PROGRAM = "i-am-solo";
 
 const nextConfig: NextConfig = {
   /**
+   * 언어 자리부터 틀린 주소(`/koㄹㄹ`)의 404 를 `src/app/global-not-found.tsx` 가 그린다.
+   * 루트 레이아웃이 `[lang]` 이라 그 주소에서는 레이아웃이 안 그려지고, 이게 없으면
+   * Next 기본 404 가 나간다.
+   */
+  experimental: { globalNotFound: true },
+
+  /**
    * 출연자 사진·프로그램 포스터가 Supabase Storage 로 옮겨 갔다. `next/image` 는
    * 여기 적힌 호스트만 최적화해 주고, 없으면 화면에서 이미지가 통째로 안 뜬다.
    *

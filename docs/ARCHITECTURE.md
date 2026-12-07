@@ -20,6 +20,7 @@ src/app/[lang]/faq/page.tsx          자주 묻는 질문 — 문답 10개 + FAQ
 src/app/[lang]/takedown/page.tsx     삭제·정정 요청 창구
 src/app/[lang]/privacy/page.tsx      개인정보 처리방침
 src/app/[lang]/layout.tsx            루트 레이아웃 — <html lang>, 언어별 metadata, generateStaticParams
+src/app/[lang]/not-found.tsx · src/app/global-not-found.tsx   404 — 언어 안 / 어느 경로에도 안 맞는 주소 (아래 "언어")
 src/app/icon.tsx                     파비콘 — 크기·여백만 정하고 그림은 BrandTile 이 그린다. 언어를 안 탄다
 src/app/apple-icon.tsx               iOS 홈 화면 아이콘 — 같은 타일, 180×180
 src/app/[lang]/opengraph-image.tsx   공유 카드 — 글자만 고르고 판은 lib/og.tsx 가 그린다 (프로그램·기수 상세도 한 벌씩)
@@ -42,7 +43,7 @@ src/data/singles-inferno.json              솔로지옥 시즌 1~5 골격 — �
 src/components/ads.tsx               AutoAds — 애드센스 스니펫. 레이아웃이 아니라 페이지가 건다(`docs/OPERATIONS.md` 의 "광고")
 src/components/query-provider.tsx    TanStack Query 클라이언트 — 브라우저에서 API 를 부르는 곳(시청자 투표)의 캐시
 src/lib/vote-queries.ts              시청자 투표 쿼리 키·불러오기·한 표 넣기
-src/components/                      cast-card, cast-photo, cast-avatar, program-card, season-tile, season-feature, season-search, couple-card, collection-browser, collection-link, episode-row, episode-season-card, fold-list, list-card, live-dot, previous-season-link, site-footer, site-nav, back-link, wordmark, page-heading, policy-page, empty-card, icons, json-ld, theme-provider, mode-toggle, locale-toggle
+src/components/                      cast-card, cast-photo, cast-avatar, program-card, season-tile, season-feature, season-search, couple-card, collection-browser, collection-link, episode-row, episode-season-card, fold-list, list-card, live-dot, previous-season-link, site-footer, site-nav, back-link, wordmark, page-heading, policy-page, not-found-view, empty-card, icons, json-ld, theme-provider, mode-toggle, locale-toggle
 public/cast/                         출연진 사진 — profileImageUrl 이 가리키는 곳 (아직 비어 있다)
 public/ads.txt                       애드센스 판매자 선언 — lib/site.ts 의 ADSENSE_CLIENT_ID 와 pub 번호가 같아야 한다
 vercel.json · scripts/vercel-ignore-build.sh  미리보기는 안 짓고, 운영도 문서만 바뀐 커밋은 건너뛴다(`docs/OPERATIONS.md` 의 "배포·도메인")
@@ -80,6 +81,7 @@ Next.js 16 App Router + Tailwind v4 + shadcn/ui, pnpm. `params` 는 Promise 라 
 
 해외에서 한국 예능 출연진을 찾는 사람을 받으려고 2026-08-21 에 언어를 붙였고, 일본어를 2026-08-25 에 더했다. **URL 이 언어를 정한다** — `/ko/i-am-solo/seasons/s33`, `/en/...`, `/ja/...`. 언어가 없는 주소는 두 갈래로 처리한다: `/` 는 `src/proxy.ts` 가 `Accept-Language` 를 보고 307 로 보내고, 언어를 붙이기 전의 옛 주소(`/seasons/s33`·`/takedown`·`/privacy`)는 `next.config.ts` 가 한국어로 308 한다(프로그램까지 한 번에 끼워서 — 위 "프로그램" 절).
 
+- **404 는 두 파일이다**(2026-12-07). 언어가 맞는 주소 안의 `notFound()`(없는 프로그램·기수·회차)는 `[lang]/not-found.tsx` 가 상단 바·푸터 안에 그리고, 어느 경로에도 안 맞는 주소(`/ko/vote/x`)는 `global-not-found.tsx` 가 한국어로 그린다(`experimental.globalNotFound`). 둘 다 `NotFoundView` 하나다. **언어 자리부터 틀린 주소(`/koㄹㄹ`·`/xmlrpc.php`·`/favicon.ico`)는 Next 기본 404 그대로다** — `[lang]` 레이아웃이 `notFound()` 를 던져 두 파일 어디에도 안 닿는다. proxy matcher 를 넓히면 잡히지만 봇 탐색까지 전부 엣지를 거치게 되고, `[lang]` 에 `dynamicParams = false` 를 걸면 하위 경로까지 번질 수 있어 둘 다 안 했다. 거의 스캐너·아이콘 요청이다.
 - **언어를 감지하는 순간은 `/` 하나뿐이다.** proxy 의 matcher 가 `/` 라서 나머지 경로는 엣지를 안 거치고 정적으로 나간다. 공유받은 `/ko/...` 링크가 읽는 사람 브라우저 설정 때문에 다른 언어로 튀지도 않는다.
 - **언어 선택을 쿠키로 기억하지 않는다.** 처리방침에 "쿠키는 쓰지 않는다"고 적어 뒀다 — 편의 하나 때문에 그 문장을 거짓으로 만들지 말 것. 선택 목록이 주소를 바꾸므로 기억할 것도 없다.
 - **헤더의 언어 버튼은 드롭다운이다**(`LocaleToggle`, shadcn `dropdown-menu`). 셋이 되면서 순환 토글을 접었다 — 두 언어일 땐 "누르면 다른 쪽" 이 자명했지만, 셋부터는 다음에 뭐가 나올지 눌러 봐야 알게 된다. 목록의 언어 이름(`LOCALE_NAMES`)은 **그 언어로 적는다** — 한국어를 못 읽는 사람이 "일본어" 라고 적힌 줄을 찾을 수는 없다. 그래서 화면 언어를 안 타고 사전이 아니라 `locales.ts` 에 있다.
