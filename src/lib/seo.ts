@@ -139,7 +139,7 @@ export function programHasAdContent(program: Program): boolean {
  */
 export function openGraphBase(locale: Locale) {
   return {
-    siteName: getDictionary(locale).site.name,
+    siteName: BRAND_WORDMARK[locale],
     locale: ogLocale(locale),
     // 이 화면의 다른 언어 판이 있다는 표시. 카카오톡·페이스북이 읽는다.
     alternateLocale: ogAlternateLocales(locale),
@@ -252,10 +252,11 @@ export function websiteSchema(locale: Locale): Schema {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: dict.site.name,
-    // 사이트 이름 후보로 함께 준다. 화면 워드마크와 같은 언어라야 검색 결과에
-    // 뜬 이름과 눌러서 도착한 화면이 어긋나지 않는다.
-    alternateName: BRAND_WORDMARK[locale],
+    // 검색 결과의 사이트 이름 자리에 쓰일 값이라 워드마크 하나다 — 화면 워드마크와
+    // 같은 언어라야 뜬 이름과 눌러서 도착한 화면이 어긋나지 않는다. 무엇을 하는
+    // 사이트인지는 홈 제목(`site.name`)이 말한다.
+    name: BRAND_WORDMARK[locale],
+    alternateName: dict.site.name,
     url: SITE_URL,
     description: dict.site.description,
     inLanguage: locale,
@@ -352,13 +353,11 @@ export function breadcrumbSchema(
   locale: Locale,
   ...trail: { name: string; path: string }[]
 ): Schema {
-  const dict = getDictionary(locale);
-
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { name: dict.site.name, path: homeHref(locale) },
+      { name: BRAND_WORDMARK[locale], path: homeHref(locale) },
       ...trail,
     ].map((crumb, index) => ({
       "@type": "ListItem",
