@@ -2,7 +2,11 @@ import { NextResponse, type NextRequest } from "next/server";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/locales";
 
 /**
- * 언어를 안 고르고 들어온 `/` 를 그 사람의 브라우저 언어로 보낸다.
+ * 언어가 없는 주소를 그 사람의 브라우저 언어로 보낸다 — `/` 는 `/ko`, `/dzdzd` 는
+ * `/ko/dzdzd`, 언어 없이 공유된 `/i-am-solo/seasons/s34` 는 `/ko/i-am-solo/seasons/s34`.
+ * 맞는 화면이 있으면 그 화면이, 없으면 그 언어의 404(`[lang]/not-found.tsx`)가 열린다
+ * (2026-12-07 — 그전엔 `/` 하나만 봤고, 언어 자리가 틀린 주소는 `[lang]` 레이아웃이
+ * 그리다 멈춰 Next 기본 404 가 나갔다).
  *
  * `/ko`·`/en` 처럼 언어가 박힌 주소는 건드리지 않는다 — 공유받은 링크가 읽는
  * 사람 브라우저 설정에 따라 다른 언어로 튀면 그게 더 이상하다. 언어 선택을
@@ -20,7 +24,8 @@ const UNMATCHED_LOCALE: Locale = "en";
 export function proxy(request: NextRequest) {
   const locale = pickLocale(request.headers.get("accept-language"));
   const url = request.nextUrl.clone();
-  url.pathname = `/${locale}`;
+  // `/` 뒤에 그대로 붙이면 `/ko/` 가 되어 주소가 하나 더 생긴다.
+  url.pathname = url.pathname === "/" ? `/${locale}` : `/${locale}${url.pathname}`;
 
   // 307 이다. 301 로 굳히면 브라우저가 언어까지 캐시해 버려서, 나중에 언어를
   // 바꿔도 `/` 가 계속 옛 언어로 간다.
@@ -59,8 +64,30 @@ function pickLocale(header: string | null): Locale {
   return UNMATCHED_LOCALE;
 }
 
+/**
+ * 문지기가 보는 주소 — **언어가 없는 화면 주소만**이다. 정상 방문(`/ko/...`)은 여기를
+ * 안 거치고 정적으로 나간다. `matcher` 는 빌드가 글자 그대로 읽어야 해서 `LOCALES` 를
+ * 못 쓴다 — 언어를 더하면 아래 `ko|en|ja` 에도 더한다.
+ *
+ * 건너뛰는 것:
+ * - `ko`·`en`·`ja` 로 시작하는 주소 — 이미 언어가 있다
+ * - **점(`.`)이 든 주소 전부** — `robots.txt`·`sitemap.xml`·`llms.txt`·`rss.xml`·
+ *   `ads.txt`·IndexNow 키·`/cast/*.jpg` 같은 파일이다. 언어를 붙이면 `/ko/robots.txt` 가
+ *   되어 깨진다. 이름을 하나씩 적지 않는 건 새 파일을 목록에 안 적으면 조용히 깨지기
+ *   때문이다 — 점 규칙은 잊어도 안전하다. 대신 없는 파일(`/robotss.txt`)은 Next 기본
+ *   404 그대로다.
+ * - 점 없는 특수 주소 — `icon`·`apple-icon`(파비콘·앱 아이콘), `_next`(화면 파일),
+ *   `_vercel`(분석 스크립트), `__nextjs`(dev 서버). `src/app` 바로 아래에 점 없는
+ *   주소를 새로 만들면 여기에 더한다.
+ * - **16자리 16진수로 시작하는 주소** — 운영에서 Vercel Web Analytics·Speed Insights 는
+ *   `/_vercel/` 이 아니라 프로젝트마다 정해진 무작위 경로로 수집한다
+ *   (`NEXT_PUBLIC_VERCEL_OBSERVABILITY_BASEPATH`, 2026-12-07 에는
+ *   `/9751f114f33e5aac/view`·`/bc23a42a0c227d6d/vitals` — 일주일 2만 건). 점이 없어서
+ *   이걸 빼지 않으면 `/ko/…/view` 로 보내 방문자 집계가 끊긴다. 값이 바뀔 수 있어
+ *   모양으로 뺀다.
+ */
 export const config = {
-  // 언어를 정하는 순간은 `/` 하나뿐이다. 나머지 경로는 전부 정적으로 서빙되고
-  // 엣지를 거치지 않는다.
-  matcher: "/",
+  matcher: [
+    "/((?!(?:ko|en|ja)(?:/|$)|(?:icon|apple-icon)$|_next/|_vercel/|__nextjs|[0-9a-f]{16}/|.*\\..*).*)",
+  ],
 };

@@ -344,5 +344,10 @@
     ],
     "aboutLink": "About",
     "translationNote": "This English text is a translation. Where the two differ, the Korean original governs."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "The address may have changed, or the season may not be listed yet. You can find every program and season from the home page.",
+    "home": "Go to the home page"
   }
 }
