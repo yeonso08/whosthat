@@ -20,12 +20,13 @@ src/app/[lang]/faq/page.tsx          자주 묻는 질문 — 문답 10개 + FAQ
 src/app/[lang]/takedown/page.tsx     삭제·정정 요청 창구
 src/app/[lang]/privacy/page.tsx      개인정보 처리방침
 src/app/[lang]/layout.tsx            루트 레이아웃 — <html lang>, 언어별 metadata, generateStaticParams
+src/app/[lang]/not-found.tsx         404 화면 — [...rest] 가 언어 안의 안 맞는 주소를 여기로 보낸다 (아래 "언어")
 src/app/icon.tsx                     파비콘 — 크기·여백만 정하고 그림은 BrandTile 이 그린다. 언어를 안 탄다
 src/app/apple-icon.tsx               iOS 홈 화면 아이콘 — 같은 타일, 180×180
 src/app/[lang]/opengraph-image.tsx   공유 카드 — 글자만 고르고 판은 lib/og.tsx 가 그린다 (프로그램·기수 상세도 한 벌씩)
 src/app/sitemap.ts / robots.ts       언어마다 한 줄씩 + hreflang (명단 빈 기수·그런 기수뿐인 프로그램은 뺀다)
 src/app/llms.txt · llms-full.txt     AI 에게 주는 사이트 안내문 — 내용은 src/lib/llms.ts 가 데이터로 만든다(`docs/SEO.md`)
-src/proxy.ts                         `/` 로 들어온 사람을 브라우저 언어로 보낸다 (Next 16 의 미들웨어)
+src/proxy.ts                         언어 없는 주소(`/`·`/dzdzd`)에 브라우저 언어를 붙여 보낸다 (Next 16 의 미들웨어)
 src/lib/locales.ts                   언어 목록 + 언어 이름 — 화면·클라이언트·프록시가 다 읽는 순수 모듈
 src/lib/i18n.ts                      사전 로더 + 데이터 어휘(가명·특집) + 프로그램 문구 조회(programStrings) + 날짜/현황 포맷
 src/dictionaries/{ko,en,ja}.json     화면 문구
@@ -78,9 +79,15 @@ Next.js 16 App Router + Tailwind v4 + shadcn/ui, pnpm. `params` 는 Promise 라 
 
 ## 언어 — 한국어·영어·일본어
 
-해외에서 한국 예능 출연진을 찾는 사람을 받으려고 2026-08-21 에 언어를 붙였고, 일본어를 2026-08-25 에 더했다. **URL 이 언어를 정한다** — `/ko/i-am-solo/seasons/s33`, `/en/...`, `/ja/...`. 언어가 없는 주소는 두 갈래로 처리한다: `/` 는 `src/proxy.ts` 가 `Accept-Language` 를 보고 307 로 보내고, 언어를 붙이기 전의 옛 주소(`/seasons/s33`·`/takedown`·`/privacy`)는 `next.config.ts` 가 한국어로 308 한다(프로그램까지 한 번에 끼워서 — 위 "프로그램" 절).
+해외에서 한국 예능 출연진을 찾는 사람을 받으려고 2026-08-21 에 언어를 붙였고, 일본어를 2026-08-25 에 더했다. **URL 이 언어를 정한다** — `/ko/i-am-solo/seasons/s33`, `/en/...`, `/ja/...`. 언어가 없는 주소는 두 갈래로 처리한다: `/`·`/dzdzd` 같은 주소는 `src/proxy.ts` 가 `Accept-Language` 를 보고 언어를 붙여 307 로 보내고(아래), 언어를 붙이기 전의 옛 주소(`/seasons/s33`·`/takedown`·`/privacy`)는 `next.config.ts` 가 한국어로 308 한다(프로그램까지 한 번에 끼워서 — 위 "프로그램" 절).
 
-- **언어를 감지하는 순간은 `/` 하나뿐이다.** proxy 의 matcher 가 `/` 라서 나머지 경로는 엣지를 안 거치고 정적으로 나간다. 공유받은 `/ko/...` 링크가 읽는 사람 브라우저 설정 때문에 다른 언어로 튀지도 않는다.
+- **404 는 `[lang]/not-found.tsx` 한 화면이고, 어떤 틀린 주소든 그 언어로 거기 닿는다**(2026-12-07).
+  - 언어가 맞는 주소 안의 `notFound()`(없는 프로그램·기수·회차) → 그대로 그 화면.
+  - 언어는 맞는데 어느 화면에도 안 맞는 주소(`/ko/vote/x`) → `[lang]/[...rest]` 가 받아 `notFound()`. 이게 없으면 `[lang]` 밖의 Next 기본 404 가 된다.
+  - 언어가 없거나 틀린 주소(`/dzdzd`) → `proxy.ts` 가 브라우저 언어를 붙여(`/ko/dzdzd`) 위 둘 중 하나로 보낸다. 언어 없이 공유된 `/i-am-solo/seasons/s34` 도 그래서 열린다. Microsoft Learn 과 Next 다국어 가이드가 쓰는 방식이다.
+  - **점(`.`)이 든 주소는 문지기가 건너뛴다** — `robots.txt`·`sitemap.xml`·`llms.txt`·`rss.xml`·`ads.txt`·IndexNow 키 같은 파일에 언어를 붙이면 깨진다. 그래서 없는 파일(`/robotss.txt`·`/xmlrpc.php`·`/favicon.ico`)은 Next 기본 404 그대로다. 파일 이름을 하나씩 적는 방식은 새 파일을 안 적으면 조용히 깨져서 안 썼다. 점 없는 특수 주소(`icon`·`apple-icon`·`_next`·`_vercel`)는 matcher 에 이름으로 적혀 있다. **16자리 16진수로 시작하는 주소도 뺀다** — 운영의 Vercel Web Analytics·Speed Insights 는 프로젝트마다 무작위 경로(`/9751f114f33e5aac/view`)로 수집하는데 점이 없어서, 빼지 않으면 언어를 붙여 보내 방문자 집계가 끊긴다(로컬 빌드에는 없어서 운영 요청 기록에서 찾았다) — `src/app` 바로 아래에 점 없는 주소를 새로 만들면 거기에 더한다.
+  - `global-not-found.tsx`(실험 기능)로 먼저 만들었다가 뺐다 — 그 파일은 주소의 언어를 못 받아 한국어로 고정됐다.
+- **언어를 감지하는 건 언어 없는 주소뿐이다.** proxy 의 matcher 가 `ko`·`en`·`ja` 로 시작하는 주소와 파일을 건너뛰어서 정상 방문은 엣지를 안 거치고 정적으로 나간다. 공유받은 `/ko/...` 링크가 읽는 사람 브라우저 설정 때문에 다른 언어로 튀지도 않는다. 언어를 더하면 matcher 의 `ko|en|ja` 에도 더한다(빌드가 글자 그대로 읽어서 `LOCALES` 를 못 쓴다).
 - **언어 선택을 쿠키로 기억하지 않는다.** 처리방침에 "쿠키는 쓰지 않는다"고 적어 뒀다 — 편의 하나 때문에 그 문장을 거짓으로 만들지 말 것. 선택 목록이 주소를 바꾸므로 기억할 것도 없다.
 - **헤더의 언어 버튼은 드롭다운이다**(`LocaleToggle`, shadcn `dropdown-menu`). 셋이 되면서 순환 토글을 접었다 — 두 언어일 땐 "누르면 다른 쪽" 이 자명했지만, 셋부터는 다음에 뭐가 나올지 눌러 봐야 알게 된다. 목록의 언어 이름(`LOCALE_NAMES`)은 **그 언어로 적는다** — 한국어를 못 읽는 사람이 "일본어" 라고 적힌 줄을 찾을 수는 없다. 그래서 화면 언어를 안 타고 사전이 아니라 `locales.ts` 에 있다.
 - 아는 언어가 하나도 안 걸리면 영어로 보낸다(`UNMATCHED_LOCALE`). `DEFAULT_LOCALE`(한국어)은 원문·canonical·`x-default` 의 기준이지 "모르면 한국어"라는 뜻이 아니다.
