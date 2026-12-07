@@ -19,6 +19,7 @@ import {
   LOCALES,
   type Locale,
 } from "@/lib/i18n";
+import { BRAND_WORDMARK } from "@/lib/brand";
 import { homeHref } from "@/lib/links";
 import { openGraphBase } from "@/lib/seo";
 import { NAVER_SITE_VERIFICATION, SITE_URL } from "@/lib/site";
@@ -103,8 +104,8 @@ export async function generateMetadata({
     metadataBase: new URL(SITE_URL),
     title: {
       default: dict.site.name,
-      // 기수 페이지가 자기 제목만 주면 뒤에 사이트 이름이 붙는다.
-      template: `%s · ${dict.site.name}`,
+      // 자기 제목만 주는 페이지(소개·FAQ·정책) 뒤에 사이트 이름이 붙는다.
+      template: `%s · ${BRAND_WORDMARK[lang]}`,
     },
     description: dict.site.description,
     alternates: { canonical: home, languages: languageAlternates("") },
