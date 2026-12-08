@@ -169,6 +169,10 @@ export default async function Page({ params }: PageProps<"/[lang]/vote">) {
                       endpoint={episodeVotesUrl(program.id, season.id, episode.airDate)}
                       airDate={episode.airDate}
                       candidates={candidates(season.cast)}
+                      shareText={fill(dict.vote.shareText, {
+                        program: localizeProgramShortName(program.id, lang),
+                        season: localizeSeason(season, lang).label,
+                      })}
                       strings={dict.episodeVote}
                       locale={lang}
                     />

@@ -20,7 +20,7 @@
 2. **회차 글** — 관리자 "회차별 정리" 또는 nukko-admin-api `scripts/season_episodes.json` + `import_season_episodes`. 형식은 `OPERATIONS.md` "회차별 정리"(결론 먼저 · 사람 카드 · 해요체). 선택 장면마다 **어떻게 골랐는지** 한 문장을 넣는다(솔로나라 화면이 같이 채워진다).
 3. **출처** — 읽은 기사 2~3건을 회차의 `sources`(언론사·기사 날짜·URL)로 넣는다.
 4. **사이트에 반영** — 관리자 화면 위쪽 버튼.
-5. **블로그** — 사이트 글을 먼저 낸 뒤 줄인 글 + 회차 글 링크([`marketing/블로그.md`](../marketing/블로그.md)).
+5. **블로그** — 사이트 글을 먼저 낸 뒤 줄인 글 + 회차 글 링크([`marketing/블로그.md`](../marketing/블로그.md)). 나는 솔로·나솔사계 글은 끝에 시청자 투표 링크(`https://www.nukko.net/ko/vote`)와 지난 회 솔로남·솔로녀 1위를 붙인다 — `curl https://api.nukko.net/votes/{프로그램}` 에서 그 기수 직전 회차를 읽는다(`docs/OPERATIONS.md` "시청자 투표").
 6. **기록** — [`marketing/누꼬_홍보_진행일지.md`](../marketing/누꼬_홍보_진행일지.md) 에 한 항목, 블로그 발행 목록에 한 줄, **이 문서의 "어디까지 썼나" 표를 고친다.**
 7. 최종 선택이 나오면 소개 문단에 최종 커플을 더하고 "방영 중" 을 끈다.
 
