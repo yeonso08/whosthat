@@ -84,7 +84,9 @@
     "mine": "Your pick",
     "rank": "#{rank}",
     "error": "Your vote did not go through. Please try again in a moment.",
-    "note": "This vote is just for fun. Each browser gets one vote for a man and one for a woman per episode, and votes cannot be changed."
+    "note": "This vote is just for fun. Each browser gets one vote for a man and one for a woman per episode, and votes cannot be changed.",
+    "share": "Share this vote",
+    "shareCopied": "Link copied"
   },
   "vote": {
     "heading": "Viewer vote",
@@ -106,7 +108,11 @@
     "episodeLink": "Viewer vote for this episode",
     "episodeLinkSummary": "Pick the man and woman you liked",
     "chip": "Viewer vote open",
-    "chipLeader": "Leading: {names}"
+    "chipLeader": "Leading: {names}",
+    "shareText": "{program} {season} viewer vote: pick the man and woman you liked most this episode.",
+    "cardTitle": "Who did you like this episode?",
+    "cardAction": "Vote",
+    "bar": "Vote on {season} this episode"
   },
   "couples": {
     "heading": "Final couples",

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { fill } from "@/lib/template";
 import type { VoteCandidate } from "@/lib/types";
-import { rankVotes } from "@/lib/vote";
+import { voteLeaders } from "@/lib/vote";
 import { episodeVotesQuery } from "@/lib/vote-queries";
 
 type Props = {
@@ -38,16 +38,8 @@ export function VoteChip({ href, endpoint, label, leaderTemplate, candidates }: 
   if (results && !results.open) return null;
 
   const leaders = results
-    ? (["male", "female"] as const)
-        .map((gender) =>
-          rankVotes(
-            candidates.filter((c) => c.gender === gender),
-            results.counts,
-          )
-            .ranked.filter((c) => c.rank === 1 && c.count > 0)
-            .map((c) => c.alias)
-            .join("·"),
-        )
+    ? voteLeaders(candidates, results.counts)
+        .map((group) => group.map((c) => c.alias).join("·"))
         .filter(Boolean)
         .join(GENDER_SEPARATOR)
     : "";

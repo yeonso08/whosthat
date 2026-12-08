@@ -1,6 +1,6 @@
 "use client";
 
-import { UserRound } from "lucide-react";
+import { Check, Share, UserRound } from "lucide-react";
 import Image from "next/image";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useState, useSyncExternalStore } from "react";
@@ -24,6 +24,8 @@ type Props = {
   /** 회차 방송일(`2026-11-18`). API 답 전에 마감을 셈하는 데 쓴다. */
   airDate: string;
   candidates: VoteCandidate[];
+  /** 공유할 때 주소와 함께 보낼 한 문장(`나는 솔로 34기 시청자 투표 — …`). */
+  shareText: string;
   strings: Strings;
   locale: string;
 };
@@ -43,6 +45,8 @@ const TONE = {
 /** 후보 사진 칸. 고르는 격자는 휴대폰 3열 · 넓으면 4열이다. */
 const PICK_PHOTO_SIZES = "(min-width: 1024px) 90px, 30vw";
 const RESULT_PHOTO_SIZES = "40px";
+/** 공유 시트가 없는 브라우저에서 주소를 복사한 뒤 "복사했습니다" 를 보여 주는 시간. 읽을 만큼만 둔다. */
+const COPIED_MS = 2000;
 
 // localStorage 는 사생활 보호 창·차단된 사이트 데이터에서 비거나 던진다 — 그래도 투표는 된다.
 function pickKey(endpoint: string, gender: Gender): string {
@@ -127,6 +131,7 @@ export function EpisodeVote({
   endpoint,
   airDate,
   candidates,
+  shareText,
   strings,
   locale,
 }: Props) {
@@ -179,6 +184,9 @@ export function EpisodeVote({
   const loaded = results !== undefined && !mutation.isPending;
   const total = Object.values(shown.counts).reduce((sum, n) => sum + n, 0);
   if (loaded && !shown.open && total === 0) return fallback;
+  // 이번에 찍었거나 되돌렸으면 그 값, 아니면 저장소에 남은 지난 선택이다.
+  const pickOf = (gender: Gender) => (gender in picks ? picks[gender] : stored[gender]);
+  const voted = GENDERS.some((gender) => pickOf(gender));
 
   return (
     <section className="flex flex-col gap-4">
@@ -192,8 +200,7 @@ export function EpisodeVote({
         {GENDERS.map((gender) => {
           const group = candidates.filter((c) => c.gender === gender);
           if (group.length === 0) return null;
-          // 이번에 찍었거나 되돌렸으면 그 값, 아니면 저장소에 남은 지난 선택이다.
-          const pick = gender in picks ? picks[gender] : stored[gender];
+          const pick = pickOf(gender);
           return (
             <GenderPanel
               key={gender}
@@ -209,8 +216,49 @@ export function EpisodeVote({
           );
         })}
       </div>
+      {shown.open && voted && <ShareButton text={shareText} strings={strings} />}
       <p className="text-[12px] leading-[1.7] text-muted-foreground break-keep">{strings.note}</p>
     </section>
+  );
+}
+
+/**
+ * 투표한 뒤에만 나오는 공유 버튼(2026-12-08). 휴대폰은 기기 공유 시트(카카오톡 등)를 열고,
+ * 시트가 없는 브라우저는 문장과 주소를 복사한다. 투표 화면 주소를 보낸다 — 회차 글이 아니라
+ * 받은 사람이 바로 고를 수 있는 곳이다.
+ */
+function ShareButton({ text, strings }: { text: string; strings: Strings }) {
+  const [copied, setCopied] = useState(false);
+
+  async function share() {
+    const url = window.location.origin + window.location.pathname;
+    if (navigator.share) {
+      try {
+        await navigator.share({ text, url });
+      } catch {
+        // 시트를 닫았거나 막혔다 — 할 일이 없다.
+      }
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(`${text}\n${url}`);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), COPIED_MS);
+    } catch {
+      // 복사도 막힌 브라우저 — 주소창이 남아 있다.
+    }
+  }
+
+  const Icon = copied ? Check : Share;
+  return (
+    <button
+      type="button"
+      onClick={share}
+      className="focus-ring press inline-flex w-full items-center justify-center gap-2 rounded-xl bg-foreground px-6 py-3 text-[15px] font-bold text-background sm:w-auto sm:self-start"
+    >
+      <Icon aria-hidden className="size-4" />
+      <span aria-live="polite">{copied ? strings.shareCopied : strings.share}</span>
+    </button>
   );
 }
 
