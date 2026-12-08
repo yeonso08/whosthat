@@ -8,6 +8,9 @@ import type { Episode, Season, VoteCandidate, VoteResults } from "@/lib/types";
  * 시청자 투표를 거는 프로그램. 솔로남·솔로녀 여럿이 한 회차에 나오는 쪽만이다 — 계약결혼은
  * 두 쌍뿐이라 고를 게 없고, 솔로지옥은 회차 글이 없다.
  */
+/** 머리글의 투표 판·칩에 다는 `id`. 아래 고정 버튼(`VoteBar`)이 이게 지나갔는지 본다. */
+export const VOTE_ENTRY_ID = "vote-entry";
+
 export const VOTE_PROGRAMS: readonly string[] = ["i-am-solo", "i-am-solo-love-goes-on"];
 
 /**
@@ -64,6 +67,22 @@ export function rankVotes(
     rank: 1 + sorted.filter((other) => other.count > count).length,
   }));
   return { total, ranked };
+}
+
+/**
+ * 성별마다 1위(표가 1 이상인 사람만, 같은 표면 여럿). 칩·투표 판·아래 고정 버튼이 함께 쓴다
+ * — 표가 하나도 없는 성별은 빈 배열이다.
+ */
+export function voteLeaders(
+  candidates: VoteCandidate[],
+  counts: VoteResults["counts"],
+): RankedCandidate[][] {
+  return (["male", "female"] as const).map((gender) =>
+    rankVotes(
+      candidates.filter((c) => c.gender === gender),
+      counts,
+    ).ranked.filter((c) => c.rank === 1 && c.count > 0),
+  );
 }
 
 /** `11월 29일 (토) 오후 10시` — 투표 마감. */

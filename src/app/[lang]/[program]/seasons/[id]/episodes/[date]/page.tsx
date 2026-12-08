@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { AutoAds } from "@/components/ads";
 import { BackLink } from "@/components/back-link";
 import { CollectionLink } from "@/components/collection-link";
+import { VoteBar } from "@/components/vote-bar";
 import { VoteChip } from "@/components/vote-chip";
 import { InstagramIcon } from "@/components/icons";
 import { JsonLd } from "@/components/json-ld";
@@ -52,7 +53,7 @@ import {
 import { OG_ALT } from "@/lib/og";
 import { OG_SIZE } from "@/lib/site";
 import { getCoverage, getEpisodeExcerpt } from "@/lib/types";
-import { votableEpisode } from "@/lib/vote";
+import { VOTE_ENTRY_ID, votableEpisode } from "@/lib/vote";
 
 /** 검색 결과 설명 한 줄의 길이. 더 길면 검색엔진이 중간에서 자른다. */
 const DESCRIPTION_LENGTH = 150;
@@ -153,6 +154,11 @@ export default async function Page({
   const others = episodes.filter((e) => e.id !== episode.id).reverse();
   // 투표는 방영 중인 기수의 마지막 회차에서만 열린다 — 그 글에만 투표 화면으로 가는 줄을 단다.
   const votable = votableEpisode(programId, season)?.id === episode.id;
+  const voteCandidates = season.cast.map((member) => ({
+    id: member.id,
+    alias: member.alias,
+    gender: member.gender,
+  }));
   const path = episodeHref(locale, programId, season.id, episode.airDate);
   const written = episode.createdAt && writerDate(episode.createdAt);
   // 쓴 날 고친 것은 따로 적지 않는다 — 같은 날짜가 두 번 나온다.
@@ -214,18 +220,23 @@ export default async function Page({
 
         {/* 투표가 열린 회차는 제목 바로 아래에서 투표 화면으로 잇는다 — 글 맨 아래 줄은
             끝까지 읽은 사람만 본다. */}
+        {/* 칩을 지나치면 아래 고정 버튼(B)이 이어받는다(2026-12-08, 사용자 결정). */}
         {votable && (
           <div className="mt-4">
-            <VoteChip
+            <span id={VOTE_ENTRY_ID} className="inline-flex max-w-full">
+              <VoteChip
+                href={voteHref(locale)}
+                endpoint={episodeVotesUrl(programId, season.id, episode.airDate)}
+                label={dict.vote.chip}
+                leaderTemplate={dict.vote.chipLeader}
+                candidates={voteCandidates}
+              />
+            </span>
+            <VoteBar
+              watchId={VOTE_ENTRY_ID}
               href={voteHref(locale)}
               endpoint={episodeVotesUrl(programId, season.id, episode.airDate)}
-              label={dict.vote.chip}
-              leaderTemplate={dict.vote.chipLeader}
-              candidates={season.cast.map((member) => ({
-                id: member.id,
-                alias: member.alias,
-                gender: member.gender,
-              }))}
+              label={fill(dict.vote.bar, { season: label })}
             />
           </div>
         )}
