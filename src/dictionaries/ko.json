@@ -109,7 +109,10 @@
     "episodeLinkSummary": "마음에 든 솔로남·솔로녀를 골라 주세요",
     "chip": "시청자 투표 중",
     "chipLeader": "현재 1위 {names}",
-    "shareText": "{program} {season} 시청자 투표 — 이번 회 마음에 든 솔로남·솔로녀를 골라 주세요."
+    "shareText": "{program} {season} 시청자 투표 — 이번 회 마음에 든 솔로남·솔로녀를 골라 주세요.",
+    "cardTitle": "이번 회 누가 좋았나요?",
+    "cardAction": "투표하기",
+    "bar": "{season} 이번 회 투표하기"
   },
   "couples": {
     "heading": "최종 커플",

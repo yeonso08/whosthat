@@ -109,7 +109,10 @@
     "episodeLinkSummary": "気になった男性・女性を選んでください",
     "chip": "視聴者投票受付中",
     "chipLeader": "現在1位 {names}",
-    "shareText": "{program} {season} 視聴者投票 — 今回いちばん気になった男性・女性を選んでください。"
+    "shareText": "{program} {season} 視聴者投票 — 今回いちばん気になった男性・女性を選んでください。",
+    "cardTitle": "今回いちばん気になったのは?",
+    "cardAction": "投票する",
+    "bar": "{season} 今回の投票へ"
   },
   "couples": {
     "heading": "最終カップル",

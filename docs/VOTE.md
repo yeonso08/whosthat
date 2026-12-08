@@ -47,7 +47,9 @@
 | `src/app/[lang]/vote/page.tsx` | 투표 화면. 한국어만(다른 언어는 404), `noindex`. 프로그램 탭 → "진행 중인 투표" + "회차별 결과". |
 | `src/components/episode-vote.tsx` | 투표함(클라이언트). 후보 고르기 → 투표 → 순위. |
 | `src/components/vote-history.tsx` | 회차별 결과(클라이언트). 회차마다 솔로남·솔로녀 1위 + 기수의 최종 선택. |
-| `src/components/vote-chip.tsx` | 칩(클라이언트). `시청자 투표 중 · 현재 1위 영호, 현숙 ›`. |
+| `src/components/vote-chip.tsx` | 칩(클라이언트). `시청자 투표 중 · 현재 1위 영호, 현숙 ›`. 회차 글 제목 아래. |
+| `src/components/vote-card.tsx` | 투표 판(클라이언트). 방영 중 기수 화면 머리글 — 1위 두 사람 사진 + `이번 회 누가 좋았나요?` + `투표하기`. |
+| `src/components/vote-bar.tsx` | 아래 고정 버튼(클라이언트). 판·칩(`VOTE_ENTRY_ID`)이 화면 위로 지나간 뒤에만 나온다. 기수 화면·회차 글. |
 | `src/components/query-provider.tsx` | TanStack Query 클라이언트. 루트 레이아웃 본문을 감싼다. |
 | `src/lib/vote-queries.ts` | 쿼리 키·GET 두 개·POST 한 개. 브라우저 호출은 전부 여기를 거친다. |
 | `src/lib/vote.ts` | 투표 프로그램 목록, 투표할 회차 고르기, 순위 셈, 마감 시각 셈, 마감 표기. |
@@ -164,13 +166,14 @@ API 주소는 빌드 환경변수 `NUKKO_API_URL` 이다(운영 `https://api.nuk
 | 자리 | 조건 | 모양 |
 |---|---|---|
 | 홈 "모아 보기" | 한국어 홈 + 회차 글이 1편 이상 | `시청자 투표` 줄(분홍 아이콘 원) |
-| 기수 화면 머리글 | 한국어 + `votableEpisode` 가 있는 기수(방영 중 · 투표 프로그램) | `VoteChip`, 머리글 맨 끝 한 줄 |
+| 기수 화면 머리글 | 한국어 + `votableEpisode` 가 있는 기수(방영 중 · 투표 프로그램) | `VoteCard`, 머리글 맨 끝 흰 판(2026-12-08 까지는 칩) |
+| 화면 아래 고정 | 기수 화면·투표가 열린 회차 글에서 판·칩을 지나친 뒤 | `VoteBar`, 1위 사진 + `34기 이번 회 투표하기 ›` |
 | 회차 글 제목 아래 | 그 회차가 `votableEpisode`(기수의 마지막 회차) | `VoteChip`, 방송일 줄 아래 |
 | 회차 글 맨 아래 목록 판 | 같은 조건 | `이번 회 시청자 투표` 줄 |
 | 네이버 블로그 매주 글 끝 | 나는 솔로·나솔사계 회차 글(2026-12-08 부터) | 투표 화면 링크 + 지난 회 솔로남·솔로녀 1위 |
 | 투표한 사람이 보낸 공유 | 열린 투표에 한 표라도 넣은 브라우저 | 공유 시트(카카오톡 등) 또는 주소 복사 — `/ko/vote` |
 
-- 칩은 흑백이다(기수 화면은 유채색을 안 쓴다). 머리글 안 한 줄이라 명단을 밀어 내리지 않는다.
+- 칩·판·고정 버튼은 흑백이다(기수 화면은 유채색을 안 쓴다). 기수 화면은 칩 한 줄이 눈에 안 띄어 2026-12-08 에 판으로 키웠다 — 명단이 판 높이만큼 내려간다(사용자 결정). 1위는 셋 다 `voteLeaders`(`lib/vote.ts`)로 센다.
 - 칩에 날짜를 넣지 않는다 — 휴대폰에서 1위 이름이 잘렸다.
 - **상단 바에는 걸지 않는다**(모음 화면을 상단 바에 건 안은 이미 반려됐다).
 
@@ -397,7 +400,7 @@ Supabase 는 지역을 바꿀 수 없어 새 프로젝트로 이사해야 한다
 `src/dictionaries/ko.json` (투표 화면이 한국어만 있어도 사전 세 벌의 키는 맞춰 둔다 — `Dictionary = typeof ko`).
 
 - `episodeVote` — `deadline`(`{date}까지 투표할 수 있습니다.`), `closed`, `male`/`female`(솔로남/솔로녀), `votes`(`{count}표`), `submit`(`{name}에게 투표`), `choose`(`한 명을 고르세요`), `mine`(`내 선택`), `rank`(`{rank}위`), `error`, `note`, 공유 버튼 `share`(`투표 공유하기`)·`shareCopied`(`주소를 복사했습니다`).
-- `vote` — 화면 제목·설명·안내(`heading`·`metaTitle`·`description`·`lead`·`summary`), `liveHeading`·`liveEmpty`·`aired`(`{season} · {date} 방송`), `historyHeading`·`historyEmpty`·`topMale`·`topFemale`·`none`·`finalLabel`·`finalNone`·`finalPending`, 회차 글 맨 아래 줄 `episodeLink`·`episodeLinkSummary`, 칩 `chip`(`시청자 투표 중`)·`chipLeader`(`현재 1위 {names}`), 공유 문장 `shareText`(`{program} {season} 시청자 투표 — 이번 회 마음에 든 솔로남·솔로녀를 골라 주세요.`).
+- `vote` — 화면 제목·설명·안내(`heading`·`metaTitle`·`description`·`lead`·`summary`), `liveHeading`·`liveEmpty`·`aired`(`{season} · {date} 방송`), `historyHeading`·`historyEmpty`·`topMale`·`topFemale`·`none`·`finalLabel`·`finalNone`·`finalPending`, 회차 글 맨 아래 줄 `episodeLink`·`episodeLinkSummary`, 칩 `chip`(`시청자 투표 중`)·`chipLeader`(`현재 1위 {names}`), 투표 판 `cardTitle`(`이번 회 누가 좋았나요?`)·`cardAction`(`투표하기`), 고정 버튼 `bar`(`{season} 이번 회 투표하기`), 공유 문장 `shareText`(`{program} {season} 시청자 투표 — 이번 회 마음에 든 솔로남·솔로녀를 골라 주세요.`).
 - 마감 표기는 `formatVoteDeadline` — `11월 25일 (수) 오후 10시`, 시간대는 언제나 `Asia/Seoul`(해외에서 열어도 한국 밤 10시).
 
 ---

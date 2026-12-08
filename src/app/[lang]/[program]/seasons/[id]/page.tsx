@@ -9,7 +9,8 @@ import { JsonLd } from "@/components/json-ld";
 import { GroupHeading, PageEyebrow } from "@/components/page-heading";
 import { PreviousSeasonLink } from "@/components/previous-season-link";
 import { SeasonEpisodes } from "@/components/season-episodes";
-import { VoteChip } from "@/components/vote-chip";
+import { VoteBar } from "@/components/vote-bar";
+import { VoteCard } from "@/components/vote-card";
 import {
   episodeVotesUrl,
   getEarlierAppearances,
@@ -43,7 +44,7 @@ import {
   showsSeasonFacts,
 } from "@/lib/seo";
 import { getCoverage, getFinalCouples, hasAiringFacts } from "@/lib/types";
-import { votableEpisode } from "@/lib/vote";
+import { VOTE_ENTRY_ID, votableEpisode } from "@/lib/vote";
 
 /**
  * 머리글 포스터의 폭. 프로그램 화면(120px)보다 한 단계 작다 — 여기서 포스터는
@@ -149,6 +150,15 @@ export default async function Page({
   const airingEmpty = season.onAir && coverage.found === 0;
   // 투표는 회차 글처럼 한국어 화면만 있다. 방송 직후 사람이 몰리는 이 화면에서 보이게 칩을 건다.
   const voteEpisode = lang === "ko" ? votableEpisode(programId, season) : undefined;
+  const voteEndpoint = voteEpisode && episodeVotesUrl(programId, season.id, voteEpisode.airDate);
+  const voteCandidates =
+    voteEpisode &&
+    season.cast.map((member) => ({
+      id: member.id,
+      alias: member.alias,
+      gender: member.gender,
+      profileImageUrl: member.profileImageUrl,
+    }));
   const candidate = season.onAir ? getPreviousSeason(program, season) : undefined;
   const previous =
     candidate && getCoverage(candidate.cast).found > 0 ? candidate : undefined;
@@ -316,20 +326,26 @@ export default async function Page({
             </p>
           )}
 
-          {/* 시청자 투표로 가는 칩 — 머리글 안 한 줄이다. 격자 위에 판으로 얹으면 명단을
-              밀어 내린다(앞 기수 판을 격자 아래에 둔 것과 같은 이유). */}
-          {voteEpisode && (
+          {/* 시청자 투표 판(A) + 지나친 뒤 아래 고정 버튼(B), 2026-12-08 사용자 결정. 그전의
+              칩 한 줄은 지나쳐서 판으로 키웠다 — 명단이 판 높이만큼 내려가는 건 받아들였다. */}
+          {voteCandidates && voteEndpoint && (
             <div className="mt-4">
-              <VoteChip
+              <VoteCard
+                id={VOTE_ENTRY_ID}
                 href={voteHref(lang)}
-                endpoint={episodeVotesUrl(programId, season.id, voteEpisode.airDate)}
-                label={dict.vote.chip}
+                endpoint={voteEndpoint}
+                title={dict.vote.cardTitle}
                 leaderTemplate={dict.vote.chipLeader}
-                candidates={season.cast.map((member) => ({
-                  id: member.id,
-                  alias: member.alias,
-                  gender: member.gender,
-                }))}
+                summary={dict.vote.episodeLinkSummary}
+                action={dict.vote.cardAction}
+                candidates={voteCandidates}
+              />
+              <VoteBar
+                watchId={VOTE_ENTRY_ID}
+                href={voteHref(lang)}
+                endpoint={voteEndpoint}
+                label={fill(dict.vote.bar, { season: label })}
+                candidates={voteCandidates}
               />
             </div>
           )}

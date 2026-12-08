@@ -109,7 +109,10 @@
     "episodeLinkSummary": "Pick the man and woman you liked",
     "chip": "Viewer vote open",
     "chipLeader": "Leading: {names}",
-    "shareText": "{program} {season} viewer vote: pick the man and woman you liked most this episode."
+    "shareText": "{program} {season} viewer vote: pick the man and woman you liked most this episode.",
+    "cardTitle": "Who did you like this episode?",
+    "cardAction": "Vote",
+    "bar": "Vote on {season} this episode"
   },
   "couples": {
     "heading": "Final couples",
