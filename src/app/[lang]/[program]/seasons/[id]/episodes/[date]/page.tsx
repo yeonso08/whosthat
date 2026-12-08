@@ -158,7 +158,6 @@ export default async function Page({
     id: member.id,
     alias: member.alias,
     gender: member.gender,
-    profileImageUrl: member.profileImageUrl,
   }));
   const path = episodeHref(locale, programId, season.id, episode.airDate);
   const written = episode.createdAt && writerDate(episode.createdAt);
@@ -238,7 +237,6 @@ export default async function Page({
               href={voteHref(locale)}
               endpoint={episodeVotesUrl(programId, season.id, episode.airDate)}
               label={fill(dict.vote.bar, { season: label })}
-              candidates={voteCandidates}
             />
           </div>
         )}

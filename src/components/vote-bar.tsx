@@ -1,12 +1,9 @@
 "use client";
 
-import { ChevronRight, UserRound } from "lucide-react";
-import Image from "next/image";
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import type { VoteCandidate } from "@/lib/types";
-import { voteLeaders } from "@/lib/vote";
 import { episodeVotesQuery } from "@/lib/vote-queries";
 
 type Props = {
@@ -16,12 +13,10 @@ type Props = {
   endpoint: string;
   /** `34기 이번 회 투표하기` */
   label: string;
-  candidates: VoteCandidate[];
 };
 
 /** 화면 아래에서 띄우는 거리(px). 휴대폰 홈 표시줄은 `env(safe-area-inset-bottom)` 이 따로 더한다. */
 const BOTTOM_GAP = 16;
-const PHOTO_SIZES = "28px";
 
 /**
  * 머리글 판·칩이 화면 위로 지나간 뒤에야 `true`. 처음 화면에 판이 보이는데 버튼까지 뜨면 같은
@@ -69,20 +64,17 @@ function useBottomAnchorAd(): number {
 /**
  * 시청자 투표로 가는 아래 고정 버튼(2026-12-08, 사용자가 고른 B 안). 방문자는 휴대폰으로
  * 기수 화면에 착지해 명단을 쭉 내린다 — 머리글 판을 지나친 뒤에도 투표가 보이게 한다.
- * 방영 중 기수 화면과 투표가 열린 회차 글에 건다. 흑백이다(기수 화면은 유채색을 안 쓴다).
+ * 방영 중 기수 화면과 투표가 열린 회차 글에 건다. 흑백이고 글자만 있다 — 시안 B 그대로다
+ * (사진을 붙였다가 시안에 없던 것이라 뺐다).
  *
  * 숨어 있을 때도 DOM 에 두고 `inert` 로 탭 순서에서 뺀다 — 나타날 때 미끄러져 올라온다.
  */
-export function VoteBar({ watchId, href, endpoint, label, candidates }: Props) {
+export function VoteBar({ watchId, href, endpoint, label }: Props) {
   const { data: results } = useQuery(episodeVotesQuery(endpoint));
   const passed = usePassed(watchId);
   const adHeight = useBottomAnchorAd();
 
   if (results && !results.open) return null;
-
-  const faces = results
-    ? voteLeaders(candidates, results.counts).flatMap((group) => group.slice(0, 1))
-    : [];
 
   return (
     <div
@@ -94,24 +86,8 @@ export function VoteBar({ watchId, href, endpoint, label, candidates }: Props) {
     >
       <Link
         href={href}
-        className="focus-ring press flex max-w-full items-center gap-2.5 rounded-full bg-foreground py-2 pr-4 pl-2.5 text-background shadow-lifted"
+        className="focus-ring press flex max-w-full items-center gap-1 rounded-full bg-foreground py-3 pr-4 pl-5 text-background shadow-lifted"
       >
-        {faces.length > 0 && (
-          <span className="flex shrink-0">
-            {faces.map((c, index) => (
-              <span
-                key={c.id}
-                className={`relative size-7 overflow-hidden rounded-full bg-background/20 ring-2 ring-foreground ${index > 0 ? "-ml-2.5" : ""}`}
-              >
-                {c.profileImageUrl ? (
-                  <Image src={c.profileImageUrl} alt="" fill sizes={PHOTO_SIZES} className="object-cover object-top" />
-                ) : (
-                  <UserRound aria-hidden className="absolute inset-0 m-auto size-1/2 text-background/60" />
-                )}
-              </span>
-            ))}
-          </span>
-        )}
         <span className="truncate text-[15px] font-bold tracking-[-0.02em]">{label}</span>
         <ChevronRight aria-hidden className="size-4 shrink-0 opacity-60" />
       </Link>

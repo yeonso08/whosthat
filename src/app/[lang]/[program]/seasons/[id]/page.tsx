@@ -345,7 +345,6 @@ export default async function Page({
                 href={voteHref(lang)}
                 endpoint={voteEndpoint}
                 label={fill(dict.vote.bar, { season: label })}
-                candidates={voteCandidates}
               />
             </div>
           )}
