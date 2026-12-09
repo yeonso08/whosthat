@@ -48,6 +48,7 @@ public/cast/                         출연진 사진 — profileImageUrl 이 �
 public/ads.txt                       애드센스 판매자 선언 — lib/site.ts 의 ADSENSE_CLIENT_ID 와 pub 번호가 같아야 한다
 vercel.json · scripts/vercel-ignore-build.sh  미리보기는 안 짓고, 운영도 문서만 바뀐 커밋은 건너뛴다(`docs/OPERATIONS.md` 의 "배포·도메인")
 public/<키>.txt · scripts/indexnow.mjs  IndexNow 키 파일과 알림 스크립트 — 매시간 .github/workflows/indexnow.yml 이 돌린다(`docs/SEO.md`)
+scripts/cast-photo/                   방송 영상에서 출연자 사진을 자르고 자막을 읽는 일회용 도구 + 프로그램·기수 넣는 스크립트 본보기(README 가 순서)
 docs/README.md                       문서 지도 — 종류별(상황판·백로그·절차서·규칙·조사·기록) + 어디에 적나
 docs/PROGRESS.md · BACKLOG.md · WEEKLY.md  상황판 / 할 일 자세히 / 매주 회차 글 절차와 진행 표 — `CLAUDE.md` "문서", 지도는 docs/README.md
 docs/ARCHITECTURE.md · CODE_STYLE.md · DATA.md  이 문서 / 코드 규칙 / 데이터 규칙(2026-12-04 CLAUDE.md 에서 옮김)
