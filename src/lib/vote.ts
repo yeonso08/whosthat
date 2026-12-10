@@ -14,12 +14,16 @@ export const VOTE_ENTRY_ID = "vote-entry";
 export const VOTE_PROGRAMS: readonly string[] = ["i-am-solo", "i-am-solo-love-goes-on"];
 
 /**
- * 지금 투표가 열려 있을 수 있는 회차 — 투표하는 프로그램의 방영 중 기수, 그 마지막 회차.
- * 정적 페이지가 칩·줄을 걸지 정하는 기준이고, 실제로 열렸는지(마감)는 API 가 정한다.
+ * 지금 투표가 열려 있을 수 있는 회차 — 투표하는 프로그램의 기수, 그 마지막 회차. 방영 중이거나,
+ * 종영했어도 마지막 회 마감 전이면 건다 — 최종회 다음 날 종영으로 바꾸면 그 회 투표가 사라졌다
+ * (2026-12-10, 34기). 정적 페이지가 칩·줄을 걸지 정하는 기준이고, 실제로 열렸는지는 API 가 정한다.
  */
 export function votableEpisode(programId: string, season: Season): Episode | undefined {
-  if (!VOTE_PROGRAMS.includes(programId) || !season.onAir) return undefined;
-  return season.episodes?.at(-1);
+  if (!VOTE_PROGRAMS.includes(programId)) return undefined;
+  const last = season.episodes?.at(-1);
+  if (!last) return undefined;
+  if (season.onAir || Date.now() < Date.parse(voteClosesAt(last.airDate))) return last;
+  return undefined;
 }
 
 const VOTE_WINDOW_DAYS = 7;
