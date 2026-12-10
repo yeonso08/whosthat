@@ -48,6 +48,7 @@ public/cast/                         출연진 사진 — profileImageUrl 이 �
 public/ads.txt                       애드센스 판매자 선언 — lib/site.ts 의 ADSENSE_CLIENT_ID 와 pub 번호가 같아야 한다
 vercel.json · scripts/vercel-ignore-build.sh  미리보기는 안 짓고, 운영도 문서만 바뀐 커밋은 건너뛴다(`docs/OPERATIONS.md` 의 "배포·도메인")
 public/<키>.txt · scripts/indexnow.mjs  IndexNow 키 파일과 알림 스크립트 — 매시간 .github/workflows/indexnow.yml 이 돌린다(`docs/SEO.md`)
+scripts/cast-photo/                   방송 영상에서 출연자 사진을 자르고 자막을 읽는 일회용 도구 + 프로그램·기수 넣는 스크립트 본보기(README 가 순서)
 docs/README.md                       문서 지도 — 종류별(상황판·백로그·절차서·규칙·조사·기록) + 어디에 적나
 docs/PROGRESS.md · BACKLOG.md · WEEKLY.md  상황판 / 할 일 자세히 / 매주 회차 글 절차와 진행 표 — `CLAUDE.md` "문서", 지도는 docs/README.md
 docs/ARCHITECTURE.md · CODE_STYLE.md · DATA.md  이 문서 / 코드 규칙 / 데이터 규칙(2026-12-04 CLAUDE.md 에서 옮김)
@@ -57,7 +58,7 @@ docs/DAILY_LOG.md                    노션 운영 일지(하루 한 줄 — 방
 
 Next.js 16 App Router + Tailwind v4 + shadcn/ui, pnpm. `params` 는 Promise 라 반드시 await 한다.
 
-## 프로그램 — 나는 솔로 · 솔로지옥 · 나솔사계 · 계약결혼
+## 프로그램 — 나는 솔로 · 솔로지옥 · 나솔사계 · 계약결혼 · 돌싱N모솔
 
 프로그램이 둘이 되면서 화면이 세 단계가 됐다: **홈(프로그램 목록) → 프로그램(기수 목록) → 기수 상세**. 그전에는 홈이 곧 나는 솔로의 기수 목록이었다. 프로그램을 하나 더 붙이는 절차는 `src/data/README.md` 의 "프로그램을 추가할 때" 에 있다.
 

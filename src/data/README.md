@@ -129,6 +129,8 @@ for path in sorted(glob.glob('src/data/*.json')):
 
 ## 사진을 올릴 때
 
+방송 영상에서 자를 때의 도구와 순서는 [`scripts/cast-photo/README.md`](../../scripts/cast-photo/README.md) 다.
+
 **계정 상태와 상관없이 사진을 단다**(2026-11-20) — `searching` 인 사람도 방송에 얼굴이 나왔으면 사진이 생긴다. 필드를 비워 두면 화면이 가명 배지로 알아서 넘어간다.
 
 ### 출처

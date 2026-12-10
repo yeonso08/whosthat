@@ -6,6 +6,7 @@
   "nav": {
     "back": "Back to {program}",
     "backHome": "Back to programs",
+    "backPrevious": "Back",
     "theme": "Toggle light and dark mode",
     "language": "Choose a language"
   },
