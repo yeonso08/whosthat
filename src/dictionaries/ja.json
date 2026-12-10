@@ -6,6 +6,7 @@
   "nav": {
     "back": "{program} の一覧へ",
     "backHome": "番組一覧へ",
+    "backPrevious": "戻る",
     "theme": "ライト・ダークモードの切り替え",
     "language": "言語を選ぶ"
   },

@@ -111,7 +111,7 @@ export default async function Page({ params }: PageProps<"/[lang]/vote">) {
     <main className="mx-auto w-full max-w-[1080px]">
       <header className="gutter pt-8 lg:pt-12">
         <div className="-ml-3 flex items-start gap-1">
-          <BackLink href={homeHref(lang)} label={dict.nav.backHome} preferHistory />
+          <BackLink href={homeHref(lang)} label={dict.nav.backPrevious} preferHistory />
           <PageTitle>{dict.vote.heading}</PageTitle>
         </div>
         <p className="mt-3 max-w-[62ch] text-[13.5px] leading-[1.75] whitespace-pre-line text-pretty break-keep text-muted-foreground">

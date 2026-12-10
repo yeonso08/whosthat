@@ -6,6 +6,7 @@
   "nav": {
     "back": "{program} 목록으로",
     "backHome": "프로그램 목록으로",
+    "backPrevious": "뒤로",
     "theme": "라이트·다크 모드 전환",
     "language": "언어 선택"
   },
