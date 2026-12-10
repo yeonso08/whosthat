@@ -8,7 +8,8 @@
  * 그림 자리라 테마를 따라 뒤집히지 않는다(포스터가 걸려도 마찬가지다).
  *
  * 색은 프로그램의 무대에서 골랐다: 나는 솔로는 장미(이 장르의 솔로녀 분홍),
- * 솔로지옥은 섬의 바다, 나솔사계는 보라, 계약결혼은 반지의 호박빛이다.
+ * 솔로지옥은 섬의 바다, 나솔사계는 보라, 계약결혼은 반지의 호박빛, 돌싱N모솔은
+ * 기숙학교 칠판의 초록이다.
  * 표에 없는 프로그램은 무채색으로 떨어진다 — 관리자에서 막 만든 프로그램이
  * 엉뚱한 색을 빌려 입지 않게.
  */
@@ -19,6 +20,7 @@ const TINTS: Record<string, Tint> = {
   "singles-inferno": { glow: "#7fe3d6", from: "#1f7ad6", to: "#0a1d45" },
   "i-am-solo-love-goes-on": { glow: "#c7a8ff", from: "#7a4fe0", to: "#22134d" },
   "contract-marriage": { glow: "#ffd08a", from: "#e0782f", to: "#4a1d0b" },
+  "dolsing-n-mosol": { glow: "#a8e6b8", from: "#2f9e62", to: "#0c2e1d" },
 };
 
 const NEUTRAL: Tint = { glow: "#8a8a96", from: "#45454f", to: "#141418" };
