@@ -48,7 +48,7 @@
 | `src/components/episode-vote.tsx` | 투표함(클라이언트). 후보 고르기 → 투표 → 순위. |
 | `src/components/vote-history.tsx` | 회차별 결과(클라이언트). 회차마다 솔로남·솔로녀 1위 + 기수의 최종 선택. |
 | `src/components/vote-chip.tsx` | 칩(클라이언트). `시청자 투표 중 · 현재 1위 영호, 현숙 ›`. 회차 글 제목 아래. |
-| `src/components/vote-card.tsx` | 투표 판(클라이언트). 방영 중 기수 화면 머리글 — 1위 두 사람 사진 + `이번 회 누가 좋았나요?` + `투표하기`. |
+| `src/components/vote-card.tsx` | 투표 판(클라이언트). 투표가 열린 기수 화면 머리글 — 1위 두 사람 사진 + `이번 회 누가 좋았나요?` + `투표하기`. |
 | `src/components/vote-bar.tsx` | 아래 고정 버튼(클라이언트). 판·칩(`VOTE_ENTRY_ID`)이 화면 위로 지나간 뒤에만 나온다. 기수 화면·회차 글. |
 | `src/components/query-provider.tsx` | TanStack Query 클라이언트. 루트 레이아웃 본문을 감싼다. |
 | `src/lib/vote-queries.ts` | 쿼리 키·GET 두 개·POST 한 개. 브라우저 호출은 전부 여기를 거친다. |
@@ -168,7 +168,7 @@ API 주소는 빌드 환경변수 `NUKKO_API_URL` 이다(운영 `https://api.nuk
 | 자리 | 조건 | 모양 |
 |---|---|---|
 | 홈 "모아 보기" | 한국어 홈 + 회차 글이 1편 이상 | `시청자 투표` 줄(분홍 아이콘 원) |
-| 기수 화면 머리글 | 한국어 + `votableEpisode` 가 있는 기수(방영 중 · 투표 프로그램) | `VoteCard`, 머리글 맨 끝 흰 판(2026-12-08 까지는 칩) |
+| 기수 화면 머리글 | 한국어 + `votableEpisode` 가 있는 기수(투표 프로그램 · 방영 중이거나 종영 뒤 마지막 회 마감 전) | `VoteCard`, 머리글 맨 끝 흰 판(2026-12-08 까지는 칩) |
 | 화면 아래 고정 | 기수 화면·투표가 열린 회차 글에서 판·칩을 지나친 뒤 | `VoteBar`, 글자만 `34기 이번 회 투표하기 ›` |
 | 회차 글 제목 아래 | 그 회차가 `votableEpisode`(기수의 마지막 회차) | `VoteChip`, 방송일 줄 아래 |
 | 회차 글 맨 아래 목록 판 | 같은 조건 | `이번 회 시청자 투표` 줄 |
