@@ -338,21 +338,28 @@ export async function buildSearchIndex(
 }
 
 /**
- * 기수 카드의 "출신" 줄 — 같은 사람(`personId`)이 **먼저 방송된** 다른 출연을
- * `나는 솔로 16기 상철` 처럼 그 화면 언어로 돌려준다. 키는 출연자 id 다.
- * 줄마다 그 기수 화면의 그 사람 카드로 가는 주소가 함께 온다 — 출신을 읽은 사람이
- * 다음으로 누르고 싶은 곳이 거기다.
+ * 기수 카드의 "출신" 줄 — 같은 사람(`personId`)이 **먼저 방송된** 출연 가운데
+ * 하나만 그 화면 언어로 돌려준다. 키는 출연자 id 다. 줄에는 그 기수 화면의 그 사람
+ * 카드로 가는 주소가 함께 온다 — 출신을 읽은 사람이 다음으로 누르고 싶은 곳이 거기다.
  *
  * 계약결혼은 실명으로 나와서, 카드만 봐서는 강정환이 16기 상철인지 알 수 없다.
  * 같은 사람인지는 관리자 백엔드가 묶어 준다(2026-11-13, 사람·출연 분리) — 계정을
  * 못 찾은 사람도 이어진다.
  *
- * - **이름이 이미 출신을 말하면 뺀다** — 나솔사계는 지난 출연자를 `16기 상철` 로
- *   부르므로, 그 카드에 `나는 솔로 16기 상철` 을 또 적으면 같은 말이 두 번이다.
+ * - **한 줄만 싣는다(2026-12-11, 사용자 결정)** — 나솔사계에 여러 번 나온 사람 카드에
+ *   `나솔사계 솔로민박 1 1기 영호 · 나솔사계 솔로민박 15 …` 가 줄줄이 붙어 읽히지
+ *   않았다. 나는 솔로에 나왔으면 그 기수(`나는 솔로 1기 영호`), 아니면 가장 먼저 나온 곳.
+ * - 나솔사계 출신은 `나솔사계 국화` 처럼 기수 라벨(`솔로민박 13`)을 뺀다 — 같은 결정.
+ *   나솔사계 이름(`1기 영호`)이 이미 출신을 말해도 `나는 솔로 1기 영호` 는 싣는다.
  * - 나중 출연은 싣지 않는다. 16기 상철 카드에 계약결혼을 적는 건 "출신" 이 아니라
  *   근황이고, 그건 기수 소개 문단이 날짜와 함께 맡는다.
  * - 방송 연월이 같거나 비어 있으면 앞뒤를 가릴 수 없어서 뺀다.
  */
+/** 출신 줄이 먼저 찾는 프로그램 — 나솔사계·계약결혼 출연자 대부분이 여기서 왔다. */
+const ORIGIN_PROGRAM_ID = "i-am-solo";
+/** 출신 줄에서 기수 라벨(`솔로민박 13`)을 빼는 프로그램 — 위 문서의 사용자 결정. */
+const LOVE_GOES_ON_PROGRAM_ID = "i-am-solo-love-goes-on";
+
 export async function getEarlierAppearances(
   program: Program,
   season: Season,
@@ -364,27 +371,31 @@ export async function getEarlierAppearances(
   for (const member of season.cast) {
     if (!season.airDate) continue;
     const earlier = (appearances.get(member.personId) ?? []).filter(
-      (other) =>
-        other.airDate !== "" &&
-        other.airDate < season.airDate &&
-        member.alias !==
-          `${localizeSeasonLabel(other.programId, other.number, "ko")} ${other.alias}`,
+      (other) => other.airDate !== "" && other.airDate < season.airDate,
     );
-    if (earlier.length === 0) continue;
+    const origin =
+      earlier.find((other) => other.programId === ORIGIN_PROGRAM_ID) ?? earlier[0];
+    if (!origin) continue;
 
-    result[member.id] = earlier.map((other) => ({
-      text: [
-        localizeProgramShortName(other.programId, locale),
-        localizeSeasonLabel(other.programId, other.number, locale),
-        localizeAlias(other.alias, locale),
-      ].join(" "),
-      href: castMemberHref(
-        locale,
-        other.programId,
-        other.seasonId,
-        other.memberId,
-      ),
-    }));
+    result[member.id] = [
+      {
+        text: [
+          localizeProgramShortName(origin.programId, locale),
+          origin.programId === LOVE_GOES_ON_PROGRAM_ID
+            ? ""
+            : localizeSeasonLabel(origin.programId, origin.number, locale),
+          localizeAlias(origin.alias, locale),
+        ]
+          .filter(Boolean)
+          .join(" "),
+        href: castMemberHref(
+          locale,
+          origin.programId,
+          origin.seasonId,
+          origin.memberId,
+        ),
+      },
+    ];
   }
   return result;
 }
