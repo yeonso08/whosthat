@@ -188,7 +188,17 @@
     "publish": "Post",
     "save": "Save",
     "error": "Try again shortly.",
-    "banned": "This account can no longer use the board."
+    "banned": "This account can no longer use the board.",
+    "popularHeading": "Popular this week",
+    "popularNone": "No popular posts yet.",
+    "rulesHeading": "Board rules",
+    "rules": [
+      "Talk about what aired on the show.",
+      "Do not post cast members' contacts, addresses, workplaces or private accounts.",
+      "Report abuse, insults and ads. The operator reviews and removes them."
+    ],
+    "login": "Sign in",
+    "loginHint": "Sign in to write posts and comments."
   },
   "couples": {
     "heading": "Final couples",

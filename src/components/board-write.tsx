@@ -106,7 +106,7 @@ export function BoardWrite({ api, programId, locale, strings }: Props) {
   }
 
   return (
-    <form onSubmit={submit} className="gutter pb-10">
+    <form onSubmit={submit} className="gutter pb-10 lg:pb-6">
       <Input
         value={title}
         onChange={(event) => setTitle(event.target.value)}

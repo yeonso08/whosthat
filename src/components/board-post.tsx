@@ -132,7 +132,8 @@ export function BoardPostView({ api, locale, strings, initialPost }: Props) {
   const visibleCount = post.comments.filter((comment) => !comment.deleted).length;
 
   return (
-    <>
+    // 넓은 화면에서는 글과 댓글을 판 하나에 담는다 — 오른쪽 사이드바 판과 나란히 선다.
+    <div className="lg:overflow-hidden lg:rounded-2xl lg:bg-card lg:pt-4 lg:shadow-soft">
       <article className="gutter pt-3">
         <div className="flex items-center gap-2.5">
           <Avatar nickname={post.nickname} size="md" />
@@ -174,10 +175,10 @@ export function BoardPostView({ api, locale, strings, initialPost }: Props) {
           </DropdownMenu>
         </div>
 
-        <h1 className="mt-4 mb-3 text-[22px] leading-[1.35] font-bold tracking-[-0.03em] break-keep lg:text-[26px]">
+        <h1 className="mt-4 mb-3 text-[22px] leading-[1.35] font-bold tracking-[-0.03em] break-keep lg:mt-6 lg:text-[28px]">
           {post.title}
         </h1>
-        <div className="text-[15.5px] leading-[1.75] break-keep whitespace-pre-line">{post.body}</div>
+        <div className="text-[15.5px] leading-[1.75] break-keep whitespace-pre-line lg:text-[16px] lg:leading-[1.8]">{post.body}</div>
         {post.images.map((src) => (
           <Image
             key={src}
@@ -270,7 +271,7 @@ export function BoardPostView({ api, locale, strings, initialPost }: Props) {
       >
         {notice}
       </p>
-    </>
+    </div>
   );
 }
 
@@ -427,7 +428,11 @@ function CommentComposer({
   }
 
   return (
-    <form onSubmit={submit} className="sticky bottom-0 z-20 border-t bg-card/95 pb-[max(env(safe-area-inset-bottom),12px)] backdrop-blur">
+    // 휴대폰은 화면 맨 아래에 붙는 입력창, 넓은 화면은 댓글 목록 끝에 놓인 칸이다.
+    <form
+      onSubmit={submit}
+      className="sticky bottom-0 z-20 border-t bg-card/95 pb-[max(env(safe-area-inset-bottom),12px)] backdrop-blur lg:static lg:pb-5 lg:backdrop-blur-none"
+    >
       {replyTo && (
         <p className="gutter flex items-center justify-between pt-2.5 text-[12.5px] text-muted-foreground">
           {fill(strings.replyingTo, { name: replyTo.nickname ?? "" })}

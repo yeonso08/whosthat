@@ -41,7 +41,8 @@ export default async function Page({ params }: PageProps<"/[lang]/[program]/boar
       termsHref={termsHref(lang)}
       privacyHref={privacyHref(lang)}
     >
-      <main className="mx-auto w-full max-w-[720px]">
+      {/* 쓰는 화면은 사이드바 없이 가운데 판 하나 — 넓은 화면에서도 쓰는 일에만 눈이 가게 한다. */}
+      <main className="mx-auto w-full max-w-[760px] lg:pb-16">
         <header className="gutter pt-6 pb-2 lg:pt-10">
           <div className="-ml-3 flex items-start gap-1">
             <BackLink href={boardHref(lang, programId)} label={dict.nav.backPrevious} preferHistory />
@@ -49,9 +50,11 @@ export default async function Page({ params }: PageProps<"/[lang]/[program]/boar
           </div>
         </header>
         {/* 주소의 `?edit=` 을 읽으므로 Suspense 안에 둔다 — 정적 껍데기는 그대로 굽힌다. */}
-        <Suspense>
-          <BoardWrite api={boardApiUrl()} programId={programId} locale={lang} strings={dict.board} />
-        </Suspense>
+        <div className="lg:mx-8 lg:rounded-2xl lg:bg-card lg:pt-2 lg:shadow-soft">
+          <Suspense>
+            <BoardWrite api={boardApiUrl()} programId={programId} locale={lang} strings={dict.board} />
+          </Suspense>
+        </div>
       </main>
     </BoardAuthProvider>
   );

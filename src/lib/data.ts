@@ -21,6 +21,7 @@ import {
   type LatestEpisode,
   type BoardPost,
   type BoardPostPage,
+  type BoardSort,
   type Program,
   type ProgramCouples,
   type ProgramEpisodes,
@@ -70,8 +71,12 @@ export function boardApiUrl(): string {
  * 아래 둘은 배포 ID 를 붙이지 않고, 페이지가 정한 시간(`revalidate`)마다 다시 읽는다. API 가
  * 잠깐 죽어도 Vercel 이 들고 있던 페이지가 그대로 나간다(다시 그리기만 실패한다).
  */
-export async function getBoardPosts(programId: string, revalidate: number): Promise<BoardPostPage> {
-  const response = await fetch(`${API_URL}/board/${programId}/posts`, { next: { revalidate } });
+export async function getBoardPosts(
+  programId: string,
+  revalidate: number,
+  sort: BoardSort = "latest",
+): Promise<BoardPostPage> {
+  const response = await fetch(`${API_URL}/board/${programId}/posts?sort=${sort}`, { next: { revalidate } });
   if (!response.ok) throw new Error(`게시판을 못 읽었습니다 (${response.status})`);
   return response.json() as Promise<BoardPostPage>;
 }

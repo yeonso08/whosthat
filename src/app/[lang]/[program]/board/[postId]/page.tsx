@@ -4,7 +4,8 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { BoardAuthProvider } from "@/components/board-auth";
 import { BoardPostView } from "@/components/board-post";
-import { boardApiUrl, getBoardPost } from "@/lib/data";
+import { BoardSidebar } from "@/components/board-sidebar";
+import { boardApiUrl, getBoardPost, getBoardPosts, getProgram } from "@/lib/data";
 import { fill, getDictionary, isLocale, localizeProgramShortName } from "@/lib/i18n";
 import { boardHref, boardPostHref, privacyHref, termsHref } from "@/lib/links";
 import { DEFAULT_LOCALE } from "@/lib/locales";
@@ -66,6 +67,11 @@ export default async function Page({ params }: PageProps<"/[lang]/[program]/boar
   if (post.programId !== programId) permanentRedirect(boardPostHref(lang, post.programId, post.id));
 
   const dict = getDictionary(lang);
+  const programName = localizeProgramShortName(programId, lang);
+  const [program, popular] = await Promise.all([
+    getProgram(programId),
+    getBoardPosts(programId, revalidate, "popular"),
+  ]);
 
   return (
     <BoardAuthProvider
@@ -74,17 +80,29 @@ export default async function Page({ params }: PageProps<"/[lang]/[program]/boar
       termsHref={termsHref(lang)}
       privacyHref={privacyHref(lang)}
     >
-      <main className="mx-auto w-full max-w-[720px]">
-        <nav className="gutter pt-5 lg:pt-8">
+      <main className="mx-auto w-full max-w-[1120px]">
+        <nav className="gutter pt-5 lg:pt-10 lg:pb-5">
           <Link
             href={boardHref(lang, programId)}
             className="focus-ring -ml-1 inline-flex items-center gap-0.5 rounded-md text-[15px] font-bold"
           >
             <ChevronLeft aria-hidden className="size-5 text-muted-foreground" />
-            {fill(dict.board.heading, { program: localizeProgramShortName(programId, lang) })}
+            {fill(dict.board.heading, { program: programName })}
           </Link>
         </nav>
-        <BoardPostView api={boardApiUrl()} locale={lang} strings={dict.board} initialPost={post} />
+        <div className="lg:gutter lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-8 lg:pb-16">
+          <div className="min-w-0">
+            <BoardPostView api={boardApiUrl()} locale={lang} strings={dict.board} initialPost={post} />
+          </div>
+          <BoardSidebar
+            programId={programId}
+            programName={programName}
+            posterUrl={program?.posterUrl}
+            locale={lang}
+            strings={dict.board}
+            popular={popular.items}
+          />
+        </div>
       </main>
     </BoardAuthProvider>
   );

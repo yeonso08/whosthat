@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { BackLink } from "@/components/back-link";
 import { BoardAccount, BoardAuthProvider } from "@/components/board-auth";
 import { BoardList } from "@/components/board-list";
+import { BoardSidebar } from "@/components/board-sidebar";
 import { PageTitle } from "@/components/page-heading";
 import { boardApiUrl, getBoardPosts, getProgram, getPrograms } from "@/lib/data";
 import { fill, getDictionary, isLocale, localizeProgramShortName } from "@/lib/i18n";
@@ -49,10 +50,15 @@ export async function generateMetadata({
 export default async function Page({ params }: PageProps<"/[lang]/[program]/board">) {
   const { lang, program: programId } = await params;
   if (!isLocale(lang) || lang !== DEFAULT_LOCALE) notFound();
-  if (!(await getProgram(programId))) notFound();
+  const program = await getProgram(programId);
+  if (!program) notFound();
 
   const dict = getDictionary(lang);
-  const initialLatest = await getBoardPosts(programId, revalidate);
+  const programName = localizeProgramShortName(programId, lang);
+  const [initialLatest, popular] = await Promise.all([
+    getBoardPosts(programId, revalidate),
+    getBoardPosts(programId, revalidate, "popular"),
+  ]);
 
   return (
     <BoardAuthProvider
@@ -61,23 +67,36 @@ export default async function Page({ params }: PageProps<"/[lang]/[program]/boar
       termsHref={termsHref(lang)}
       privacyHref={privacyHref(lang)}
     >
-      <main className="mx-auto w-full max-w-[720px]">
-        <header className="gutter flex items-start justify-between gap-3 pt-6 pb-4 lg:pt-10">
+      {/* 휴대폰은 한 줄 기둥, 넓은 화면은 목록 판 + 오른쪽 사이드바 두 단이다(`BoardSidebar`). */}
+      <main className="mx-auto w-full max-w-[1120px]">
+        <header className="gutter flex items-start justify-between gap-3 pt-6 pb-4 lg:pt-10 lg:pb-6">
           <div className="-ml-3 flex items-start gap-1">
             <BackLink href={programHref(lang, programId)} label={dict.nav.backPrevious} preferHistory />
-            <PageTitle>{fill(dict.board.heading, { program: localizeProgramShortName(programId, lang) })}</PageTitle>
+            <PageTitle>{fill(dict.board.heading, { program: programName })}</PageTitle>
           </div>
-          <div className="pt-2.5">
+          <div className="pt-2.5 lg:hidden">
             <BoardAccount strings={dict.board} />
           </div>
         </header>
-        <BoardList
-          api={boardApiUrl()}
-          programId={programId}
-          locale={lang}
-          strings={dict.board}
-          initialLatest={initialLatest}
-        />
+        <div className="lg:gutter lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-8 lg:pb-16">
+          <div className="min-w-0">
+            <BoardList
+              api={boardApiUrl()}
+              programId={programId}
+              locale={lang}
+              strings={dict.board}
+              initialLatest={initialLatest}
+            />
+          </div>
+          <BoardSidebar
+            programId={programId}
+            programName={programName}
+            posterUrl={program.posterUrl}
+            locale={lang}
+            strings={dict.board}
+            popular={popular.items}
+          />
+        </div>
       </main>
     </BoardAuthProvider>
   );

@@ -24,8 +24,8 @@ type Props = {
   initialLatest: BoardPostPage;
 };
 
-/** 목록 오른쪽 썸네일 — 시안의 68px 정사각. 큰 사진은 반려됐다(2026-12-11). */
-const THUMB_SIZE = 68;
+/** 목록 오른쪽 썸네일 — 시안의 68px 정사각, 넓은 화면은 88px. 큰 사진은 반려됐다(2026-12-11). */
+const THUMB_SIZE = 88;
 
 /**
  * 게시판 목록. 첫 화면(최신 1쪽)은 서버가 그린 것을 그대로 받고, 탭을 바꾸거나 "더 보기" 를
@@ -50,58 +50,62 @@ export function BoardList({ api, programId, locale, strings, initialLatest }: Pr
 
   return (
     <>
-      <Tabs value={sort} onValueChange={(value) => setSort(value as BoardSort)} className="gap-0">
-        <div className="gutter border-b">
-          <TabsList variant="line" className="h-auto gap-5 p-0">
-            {(["latest", "popular"] as const).map((value) => (
-              <TabsTrigger
-                key={value}
-                value={value}
-                className="h-11 flex-none rounded-none border-0 px-0 text-[15px] font-bold tracking-[-0.02em] text-muted-foreground group-data-horizontal/tabs:after:bottom-0 data-active:text-foreground dark:data-active:bg-transparent"
-              >
-                {strings[value]}
-              </TabsTrigger>
+      {/* 넓은 화면에서는 목록을 판 하나에 담는다 — 오른쪽 사이드바 판과 나란히 선다. */}
+      <div className="lg:overflow-hidden lg:rounded-2xl lg:bg-card lg:shadow-soft">
+        <Tabs value={sort} onValueChange={(value) => setSort(value as BoardSort)} className="gap-0">
+          <div className="gutter border-b">
+            <TabsList variant="line" className="h-auto gap-5 p-0">
+              {(["latest", "popular"] as const).map((value) => (
+                <TabsTrigger
+                  key={value}
+                  value={value}
+                  className="h-11 flex-none rounded-none border-0 px-0 text-[15px] font-bold tracking-[-0.02em] text-muted-foreground group-data-horizontal/tabs:after:bottom-0 data-active:text-foreground dark:data-active:bg-transparent"
+                >
+                  {strings[value]}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </div>
+        </Tabs>
+
+        {query.isError && posts.length === 0 ? (
+          <p className="gutter py-16 text-center text-[14px] text-muted-foreground">{strings.loadError}</p>
+        ) : posts.length === 0 && !query.isPending ? (
+          <p className="gutter py-16 text-center text-[14px] text-muted-foreground">
+            {sort === "latest" ? strings.empty : strings.popularEmpty}
+          </p>
+        ) : (
+          <ul>
+            {posts.map((post) => (
+              <li key={post.id} className="border-b lg:last:border-b-0">
+                <BoardPostRow
+                  post={post}
+                  href={boardPostHref(locale, programId, post.id)}
+                  locale={locale}
+                  strings={strings}
+                />
+              </li>
             ))}
-          </TabsList>
-        </div>
-      </Tabs>
+          </ul>
+        )}
 
-      {query.isError && posts.length === 0 ? (
-        <p className="gutter py-16 text-center text-[14px] text-muted-foreground">{strings.loadError}</p>
-      ) : posts.length === 0 && !query.isPending ? (
-        <p className="gutter py-16 text-center text-[14px] text-muted-foreground">
-          {sort === "latest" ? strings.empty : strings.popularEmpty}
-        </p>
-      ) : (
-        <ul>
-          {posts.map((post) => (
-            <li key={post.id} className="border-b">
-              <BoardPostRow
-                post={post}
-                href={boardPostHref(locale, programId, post.id)}
-                locale={locale}
-                strings={strings}
-              />
-            </li>
-          ))}
-        </ul>
-      )}
+        {query.hasNextPage && (
+          <div className="gutter flex justify-center py-6">
+            <Button
+              variant="outline"
+              onClick={() => query.fetchNextPage()}
+              disabled={query.isFetchingNextPage}
+              className="h-10 rounded-full px-6"
+            >
+              {strings.loadMore}
+            </Button>
+          </div>
+        )}
+      </div>
 
-      {query.hasNextPage && (
-        <div className="gutter flex justify-center py-6">
-          <Button
-            variant="outline"
-            onClick={() => query.fetchNextPage()}
-            disabled={query.isFetchingNextPage}
-            className="h-10 rounded-full px-6"
-          >
-            {strings.loadMore}
-          </Button>
-        </div>
-      )}
-
-      {/* 글쓰기는 화면 아래 떠 있다 — 목록을 어디까지 내렸든 엄지 자리에 있어야 한다. */}
-      <div className="pointer-events-none sticky bottom-6 z-10 mt-6 flex justify-end gutter">
+      {/* 글쓰기는 화면 아래 떠 있다 — 목록을 어디까지 내렸든 엄지 자리에 있어야 한다.
+          넓은 화면은 사이드바에 버튼이 있어 띄우지 않는다. */}
+      <div className="pointer-events-none sticky bottom-6 z-10 mt-6 flex justify-end gutter lg:hidden">
         <Button
           onClick={write}
           className="pointer-events-auto h-12 gap-1.5 rounded-full px-5 text-[15px] font-bold shadow-lifted"
@@ -130,7 +134,7 @@ function BoardPostRow({
   strings: BoardStrings;
 }) {
   return (
-    <Link href={href} className="focus-ring-cover gutter block py-[18px] transition-colors hover:bg-muted/40">
+    <Link href={href} className="focus-ring-cover gutter block py-[18px] transition-colors hover:bg-muted/40 lg:py-5">
       <div className="flex items-center gap-2 text-[13px]">
         <Avatar nickname={post.nickname} />
         <span className="font-bold">{post.nickname}</span>
@@ -140,7 +144,7 @@ function BoardPostRow({
       </div>
       <div className="mt-2.5 flex gap-3.5">
         <div className="min-w-0 flex-1">
-          <h2 className="text-[16.5px] leading-[1.4] font-bold tracking-[-0.01em] break-keep">{post.title}</h2>
+          <h2 className="text-[16.5px] leading-[1.4] font-bold tracking-[-0.01em] break-keep lg:text-[17px]">{post.title}</h2>
           {post.excerpt && (
             <p className="mt-1 line-clamp-2 text-[14px] leading-[1.55] break-keep text-muted-foreground">
               {post.excerpt}
@@ -153,7 +157,7 @@ function BoardPostRow({
             alt=""
             width={THUMB_SIZE}
             height={THUMB_SIZE}
-            className="size-[68px] flex-none rounded-[10px] object-cover"
+            className="size-[68px] flex-none rounded-[10px] object-cover lg:size-[88px] lg:rounded-xl"
           />
         )}
       </div>
