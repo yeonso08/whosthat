@@ -69,7 +69,7 @@
 - 로그인: `lib/supabase.ts`(공개 URL·publishable 키가 코드에 박혀 있다 — 공개 값), PKCE, 세션은 localStorage. `components/board-auth.tsx` 가 로그인 창·닉네임 창.
 - **로그인 상태는 한국어 화면 전체가 하나다** — `BoardAuthProvider` 가 레이아웃(`app/[lang]/layout.tsx`)에서 한국어 화면을 감싼다(상단 바의 로그인 때문). 그 대신 **supabase-js 는 로그인 흔적(localStorage `sb-…-auth-token`)이 있을 때만 받는다** — 로그인한 적 없는 방문자 대부분에게 무게를 싣지 않으려는 것이다(`board-auth.tsx` `hasAuthTrace`). 로그인 창의 버튼을 누를 때는 그때 받는다.
 - 파일: `components/board-{auth,list,post,write,sidebar,chips,write-button}.tsx` · `components/site-sections.tsx`(탭 바·상단 바 셋) · `components/header-account.tsx`(상단 바 로그인) · `lib/board.ts`(상수·시간 표기) · `lib/board-queries.ts` · `lib/links.ts`(`boardHref` 등·`termsHref`) · `lib/data.ts`(`getBoardPosts`·`getBoardPost`) · 사전 `board` 절.
-- 프로그램 화면(한국어)에 게시판 줄 하나(`ListPanel` + `CollectionLink`) — 탭 바가 생기면 남길지 다시 본다.
+- 프로그램 화면의 게시판 줄은 **뺐다**(2026-12-12, 사용자 결정) — 탭 바·상단 바·칩 줄이 같은 입구다.
 - 광고(`AutoAds`)는 게시판에 아직 안 건다 — 관리자 신고·숨김이 생긴 뒤에.
 
 ### 정책 문서
