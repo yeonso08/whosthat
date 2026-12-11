@@ -28,6 +28,7 @@ import {
   isLocale,
   languageAlternates,
   localizeProgramName,
+  localizeProgramShortName,
   localizeSeason,
   programStrings,
   seasonDescription,
@@ -141,6 +142,7 @@ export default async function Page({
   const finalCouples = facts ? getFinalCouples(season) : undefined;
   const couples = facts ? formatFinalCouples(season, lang) : undefined;
   const programName = localizeProgramName(programId, lang);
+  const programShortName = localizeProgramShortName(programId, lang);
   const description = seasonDescription(season, lang);
   const episodes = seasonEpisodes(season, lang);
   const earlier = await getEarlierAppearances(program, season, lang);
@@ -265,8 +267,10 @@ export default async function Page({
 
             <div className="min-w-0 pb-0.5">
               {/* 제목이 `33기` 뿐이라 프로그램 이름을 빼면 화면에 한 글자도 안
-                  남는다 — 검색어(`나는 솔로 33기`)를 본문이 뒷받침해야 한다. */}
-              <PageEyebrow>{programName}</PageEyebrow>
+                  남는다 — 검색어(`나는 솔로 33기`)를 본문이 뒷받침해야 한다.
+                  짧은 이름(`나솔사계`)이다 — 정식 이름은 방송을 보는 사람이 부르는
+                  이름이 아니다(2026-12-11, 사용자 결정). 설명문·JSON-LD 는 정식 이름. */}
+              <PageEyebrow>{programShortName}</PageEyebrow>
               <h1 className="mt-1 text-[32px] leading-[1.1] font-extrabold tracking-[-0.045em] break-keep [overflow-wrap:anywhere] sm:text-[38px] lg:text-[48px]">
                 {label}
               </h1>
