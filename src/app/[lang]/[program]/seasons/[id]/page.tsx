@@ -190,12 +190,12 @@ export default async function Page({
         </section>
       )}
 
-      {/* 회차별 정리는 맨 아래다 — 소개 문단이 기수를 한 번에 요약하고, 이 글이
-          방송 날짜순으로 풀어 쓴다. 글 속 이름은 위 격자의 카드로 돌아간다. */}
+      {/* 회차별 정리는 맨 아래다 — 소개 문단이 기수를 한 번에 요약하고, 그 아래
+          최종 선택 결과와 회차 글로 가는 목록이 선다. */}
       {episodes.length > 0 && (
         <SeasonEpisodes
+          season={season}
           episodes={episodes}
-          cast={season.cast}
           heading={fill(dict.season.episodesHeading, { season: label })}
         />
       )}

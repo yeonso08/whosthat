@@ -54,7 +54,7 @@ function plain(text: string): string {
   return escapeXml(text.replace(/\[([^\]]+)\]/g, "$1"));
 }
 
-/** 회차 글 한 편의 본문 HTML. 화면(`SeasonEpisodes`)과 같은 순서·같은 글이다. */
+/** 회차 글 한 편의 본문 HTML. 회차 글 페이지(`EpisodeBlocks`)와 같은 순서·같은 글이다. */
 function bodyHtml({ season, episode }: Item): string {
   const dict = getDictionary(LOCALE);
   const members = new Map<string, CastMember>(
