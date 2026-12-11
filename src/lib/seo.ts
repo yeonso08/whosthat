@@ -36,6 +36,7 @@ import {
   ABOUT_PATH,
   FAQ_PATH,
   PRIVACY_PATH,
+  TERMS_PATH,
   TAKEDOWN_PATH,
 } from "./links";
 import { DEFAULT_LOCALE } from "./locales";
@@ -193,6 +194,7 @@ export function openGraphBase(locale: Locale) {
 const POLICY_PATHS = {
   takedown: TAKEDOWN_PATH,
   privacy: PRIVACY_PATH,
+  terms: TERMS_PATH,
   about: ABOUT_PATH,
   faq: FAQ_PATH,
 } as const;

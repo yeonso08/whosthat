@@ -10,7 +10,7 @@ import {
 } from "@/components/policy-page";
 import { BrandSentence } from "@/components/wordmark";
 import { fill, getDictionary, isLocale } from "@/lib/i18n";
-import { privacyHref, takedownHref } from "@/lib/links";
+import { privacyHref, takedownHref, termsHref } from "@/lib/links";
 import { breadcrumbSchema, policyMetadata } from "@/lib/seo";
 import { CONTACT_EMAIL } from "@/lib/site";
 
@@ -57,6 +57,17 @@ export default async function Page({ params }: PageProps<"/[lang]/privacy">) {
       <p className={POLICY_BODY}>{privacy.visitor2}</p>
       <p className={POLICY_BODY}>{privacy.visitor3}</p>
       <p className={POLICY_BODY}>{privacy.visitor4}</p>
+
+      <h2 className={POLICY_HEADING}>{privacy.boardHeading}</h2>
+      <p className={POLICY_BODY}>{privacy.board1}</p>
+      <p className={POLICY_BODY}>{privacy.board2}</p>
+      <p className={POLICY_BODY}>{privacy.board3}</p>
+      <p className={POLICY_BODY}>
+        {privacy.board4}{" "}
+        <Link href={termsHref(lang)} className={POLICY_LINK}>
+          {dict.terms.title}
+        </Link>
+      </p>
 
       <h2 className={POLICY_HEADING}>{privacy.processorHeading}</h2>
       <p className={POLICY_BODY}>{privacy.processor}</p>

@@ -8,6 +8,7 @@ import {
   faqHref,
   privacyHref,
   takedownHref,
+  termsHref,
 } from "@/lib/links";
 
 /**
@@ -48,6 +49,9 @@ export async function SiteFooter() {
           </Link>
           <Link href={privacyHref(locale)} className={POLICY_LINK}>
             {dict.footer.privacy}
+          </Link>
+          <Link href={termsHref(locale)} className={POLICY_LINK}>
+            {dict.footer.terms}
           </Link>
         </p>
         {/* 연도는 `font-lat`(Manrope), 이름만 언어에 따라 갈아 끼운다. */}

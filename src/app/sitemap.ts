@@ -14,6 +14,7 @@ import {
   programPath,
   seasonPath,
   TAKEDOWN_PATH,
+  TERMS_PATH,
 } from "@/lib/links";
 import { DEFAULT_LOCALE, LOCALES } from "@/lib/locales";
 import {
@@ -84,7 +85,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.5,
     })),
     // 삭제 창구는 당사자가 검색으로도 닿아야 해서 색인에 올린다.
-    ...[TAKEDOWN_PATH, PRIVACY_PATH].map((path) => ({
+    // 이용약관은 게시판 로그인 창이 거는 문서라 처리방침과 같은 자리다.
+    ...[TAKEDOWN_PATH, PRIVACY_PATH, TERMS_PATH].map((path) => ({
       path,
       changeFrequency: "yearly" as const,
       priority: 0.3,
