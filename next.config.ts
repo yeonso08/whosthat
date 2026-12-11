@@ -23,6 +23,13 @@ const nextConfig: NextConfig = {
         pathname: "/storage/v1/object/public/**",
       },
     ],
+    /**
+     * 변환한 이미지를 31일 동안 다시 만들지 않는다. Supabase Storage 가 `private, no-cache`
+     * 를 보내서 기본값(4시간)이 그대로 쓰였고, 같은 사진의 크기별 변환을 4시간마다 다시
+     * 만드느라 Vercel 크레딧의 1위(Image Optimization Transformation)가 됐다 — 2026-12-11.
+     * 같은 경로에 사진을 덮어쓰면 옛 사진이 남으니, 그때는 이미지 캐시를 지운다(`src/data/README.md` "사진을 올릴 때").
+     */
+    minimumCacheTTL: 2678400,
   },
 
   /**
