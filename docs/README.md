@@ -9,7 +9,7 @@
 | **상황판** | 지금 상태 · 날짜 걸린 일 · 결정 대기 — 한 화면 | [`PROGRESS.md`](PROGRESS.md) | 상태가 바뀔 때마다 |
 | **백로그** | 할 일·지켜보는 것의 자세한 내용(영역별) | [`BACKLOG.md`](BACKLOG.md) | 일이 생기거나 끝날 때 |
 | **절차서**(runbook) | 반복하는 일의 순서와 "어디까지 했나" | [`WEEKLY.md`](WEEKLY.md)(매주 회차 글) · [`DAILY_LOG.md`](DAILY_LOG.md)(노션 운영 일지) · [`../src/data/README.md`](../src/data/README.md)(계정 검증·사진·프로그램 추가) · [`../marketing/블로그.md`](../marketing/블로그.md)(블로그 글·에디터) | 할 때마다 진행 표, 방법이 바뀌면 본문 |
-| **규칙** | 앞으로도 지킬 것과 그 이유 | [`../CLAUDE.md`](../CLAUDE.md)(꼭 지킬 것 요약) · [`ARCHITECTURE.md`](ARCHITECTURE.md)(구조·프로그램·언어·데이터 흐름) · [`CODE_STYLE.md`](CODE_STYLE.md) · [`DATA.md`](DATA.md) · [`DESIGN.md`](DESIGN.md) · [`SEO.md`](SEO.md) · [`OPERATIONS.md`](OPERATIONS.md) · [`VOTE.md`](VOTE.md) · [`SECURITY.md`](SECURITY.md) | 규칙이 생기거나 바뀔 때 |
+| **규칙** | 앞으로도 지킬 것과 그 이유 | [`../CLAUDE.md`](../CLAUDE.md)(꼭 지킬 것 요약) · [`ARCHITECTURE.md`](ARCHITECTURE.md)(구조·프로그램·언어·데이터 흐름) · [`CODE_STYLE.md`](CODE_STYLE.md) · [`DATA.md`](DATA.md) · [`DESIGN.md`](DESIGN.md) · [`SEO.md`](SEO.md) · [`OPERATIONS.md`](OPERATIONS.md) · [`VOTE.md`](VOTE.md) · [`BOARD.md`](BOARD.md) · [`SECURITY.md`](SECURITY.md) | 규칙이 생기거나 바뀔 때 |
 | **조사** | 외부 기준을 원문으로 정리한 것 | [`SEARCH_CRITERIA.md`](SEARCH_CRITERIA.md) · [`../PLANNING.md`](../PLANNING.md)(기획·법적 유의) | 다시 조사할 때 |
 | **기록** | 끝난 일의 경위(날짜순, 덧붙이지 않고 새로 쓴다) | [`HISTORY.md`](HISTORY.md) → [`history/`](history/) · [`../marketing/누꼬_홍보_진행일지.md`](../marketing/누꼬_홍보_진행일지.md)(홍보·매주 글 일지) | 일이 끝날 때 |
 

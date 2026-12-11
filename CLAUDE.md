@@ -124,6 +124,15 @@ docs/ · marketing/        문서 — 아래 "문서"
 - **브랜드 이름은 손으로 적지 않고 `BrandName` 을 쓴다.** 마크는 도형(`BRAND_MARK_PATHS`)이고 언어를 안 탄다. satori 위의 색은 `BRAND_IMAGE_COLORS` 라 `globals.css` 와 함께 고친다.
 - **상단 바에는 워드마크·언어·테마 셋만 둔다.** 프로그램·모음 화면 링크를 걸지 않는다(반려).
 
+### 게시판 — [`docs/BOARD.md`](docs/BOARD.md)
+
+**게시판을 손대기 전에 [`docs/BOARD.md`](docs/BOARD.md) 를 먼저 본다**(정한 것·화면·표·API·로그인 설정·로컬 실행·배포 순서). 진행은 [`docs/BACKLOG.md`](docs/BACKLOG.md) "게시판" 표 한 곳이다.
+
+- **게시판 목록·글은 "전 페이지 정적" 의 유일한 예외다**(ISR) — 검색엔진·애드센스가 글을 HTML 로 받아야 한다. 다른 화면으로 넓히지 않는다.
+- **쓰기는 카카오·네이버·구글 로그인만** — API 가 `app_metadata.provider` 로 막는다(이메일 가입은 관리자 로그인 때문에 Supabase 에서 못 끈다). 카카오·네이버의 이름·사진은 화면에 내지 않고 닉네임만 낸다.
+- **지운 글은 30일, 운영자가 내린 글은 90일 뒤 완전히 지운다**(`nukko-admin-api/app/board_purge.py`) — 처리방침의 약속이라 기한을 바꾸면 `privacy.board3` 세 언어부터.
+- 키·시크릿은 Supabase 대시보드에만 둔다. 카카오 앱은 비즈 앱이어야 한다(Supabase 가 이메일 동의를 늘 요청 — 아니면 KOE205).
+
 ### 운영 — [`docs/OPERATIONS.md`](docs/OPERATIONS.md)
 
 **배포·계정·삭제 요청·직업과 나이·회차별 정리·광고·시청자 투표·검색을 손대기 전에 [`docs/OPERATIONS.md`](docs/OPERATIONS.md) 를 먼저 본다.** 그 문서를 안 열어도 어기면 안 되는 것만 여기 둔다:
