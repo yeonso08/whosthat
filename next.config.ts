@@ -14,9 +14,18 @@ const nextConfig: NextConfig = {
    *
    * `/public` 아래 경로(`/cast/...`)는 이 목록과 무관하게 그대로 동작한다 —
    * 옛 경로가 남아 있어도 깨지지 않는다.
+   *
+   * 2026-12-11 에 Supabase 를 뭄바이(`fagjfpcsavwqgclbrkjc`)에서 서울(`zxvibhpdpuswzsgaeijk`)로
+   * 옮긴다. 전환하는 동안 DB 의 사진 주소가 어느 쪽이어도 뜨도록 둘 다 둔다 — 전환을 확인하면
+   * 뭄바이 줄을 뺀다.
    */
   images: {
     remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "zxvibhpdpuswzsgaeijk.supabase.co",
+        pathname: "/storage/v1/object/public/**",
+      },
       {
         protocol: "https",
         hostname: "fagjfpcsavwqgclbrkjc.supabase.co",
