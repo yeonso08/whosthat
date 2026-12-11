@@ -349,7 +349,9 @@ export async function buildSearchIndex(
  * - **한 줄만 싣는다(2026-12-11, 사용자 결정)** — 나솔사계에 여러 번 나온 사람 카드에
  *   `나솔사계 솔로민박 1 1기 영호 · 나솔사계 솔로민박 15 …` 가 줄줄이 붙어 읽히지
  *   않았다. 나는 솔로에 나왔으면 그 기수(`나는 솔로 1기 영호`), 아니면 가장 먼저 나온 곳.
- * - 나솔사계 출신은 `나솔사계 국화` 처럼 기수 라벨(`솔로민박 13`)을 뺀다 — 같은 결정.
+ * - 나솔사계 출신은 기수 라벨(`솔로민박 13`) 대신 특집 이름을 쓴다(`나솔사계 골싱 특집
+ *   국화`) — 방송·기사가 그렇게 부른다. 같은 가명이 여러 기수에 나와서 특집이 있어야
+ *   누군지 갈린다. 특집 이름이 없는 기수(1·6·16)는 `나솔사계 미스터 킴` 이다.
  *   나솔사계 이름(`1기 영호`)이 이미 출신을 말해도 `나는 솔로 1기 영호` 는 싣는다.
  * - 나중 출연은 싣지 않는다. 16기 상철 카드에 계약결혼을 적는 건 "출신" 이 아니라
  *   근황이고, 그건 기수 소개 문단이 날짜와 함께 맡는다.
@@ -357,7 +359,7 @@ export async function buildSearchIndex(
  */
 /** 출신 줄이 먼저 찾는 프로그램 — 나솔사계·계약결혼 출연자 대부분이 여기서 왔다. */
 const ORIGIN_PROGRAM_ID = "i-am-solo";
-/** 출신 줄에서 기수 라벨(`솔로민박 13`)을 빼는 프로그램 — 위 문서의 사용자 결정. */
+/** 출신 줄에서 기수 라벨(`솔로민박 13`) 대신 특집 이름을 쓰는 프로그램 — 위 문서의 사용자 결정. */
 const LOVE_GOES_ON_PROGRAM_ID = "i-am-solo-love-goes-on";
 
 export async function getEarlierAppearances(
@@ -382,7 +384,9 @@ export async function getEarlierAppearances(
         text: [
           localizeProgramShortName(origin.programId, locale),
           origin.programId === LOVE_GOES_ON_PROGRAM_ID
-            ? ""
+            ? origin.special
+              ? localizeSpecial(origin.special, locale)
+              : ""
             : localizeSeasonLabel(origin.programId, origin.number, locale),
           localizeAlias(origin.alias, locale),
         ]
@@ -407,6 +411,7 @@ type Appearance = {
   number: number;
   airDate: string;
   alias: string;
+  special?: string;
 };
 
 /** 사람 → 그 사람의 모든 출연. 방송 순서대로다. */
@@ -423,6 +428,7 @@ function appearancesByPerson(programs: Program[]): Map<number, Appearance[]> {
           number: season.number,
           airDate: season.airDate,
           alias: member.alias,
+          special: season.special,
         });
         byPerson.set(member.personId, entries);
       }
