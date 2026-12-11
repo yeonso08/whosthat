@@ -11,6 +11,14 @@ import {
 import { episodeHref } from "@/lib/links";
 import { getEpisodeExcerpt, type LatestEpisode } from "@/lib/types";
 
+type Props = LatestEpisode & {
+  /**
+   * 기수 화면의 회차 목록처럼 어느 기수인지 화면이 이미 말하는 자리에서는
+   * `나는 솔로 34기` 머리를 빼고 방송일만 둔다 — 열 줄 넘게 같은 말이 반복된다.
+   */
+  hideSeason?: boolean;
+};
+
 /**
  * 홈 "최근 방송" 판의 한 줄 — 어느 프로그램 몇 기의 언제 방송인지, 그 회차의 제목,
  * 첫 문단 두 줄. 누르면 그 회차의 글 페이지로 간다.
@@ -19,7 +27,7 @@ import { getEpisodeExcerpt, type LatestEpisode } from "@/lib/types";
  * 붙는데, 그전에는 기수 화면 맨 아래까지 내려가야 보였다. 글이 주인공이라 얼굴도
  * 숫자도 없다 — 제목이 가장 크고, 위 한 줄은 어디 것인지, 아래 두 줄은 맛보기다.
  */
-export async function EpisodeRow({ season, episode }: LatestEpisode) {
+export async function EpisodeRow({ season, episode, hideSeason = false }: Props) {
   const locale = await currentLocale();
   const dict = getDictionary(locale);
   const excerpt = getEpisodeExcerpt(episode);
@@ -31,10 +39,12 @@ export async function EpisodeRow({ season, episode }: LatestEpisode) {
     >
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-2 text-[12px] font-semibold text-muted-foreground">
-          <span className="truncate text-foreground/80">
-            {localizeProgramShortName(season.programId, locale)}{" "}
-            {localizeSeason(season, locale).label}
-          </span>
+          {!hideSeason && (
+            <span className="truncate text-foreground/80">
+              {localizeProgramShortName(season.programId, locale)}{" "}
+              {localizeSeason(season, locale).label}
+            </span>
+          )}
           <span className="font-lat shrink-0">
             {fill(dict.season.episodeAired, {
               date: formatEpisodeDate(episode.airDate, locale),
