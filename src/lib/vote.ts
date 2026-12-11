@@ -2,15 +2,12 @@
  * 시청자 투표의 집계·표기. 투표 상자가 클라이언트 컴포넌트라 이 파일은 사전도 데이터도
  * 읽지 않는다(`search.ts` 와 같은 이유 — 읽으면 클라이언트 번들에 딸려 간다).
  */
-import type { Episode, Season, VoteCandidate, VoteResults } from "@/lib/types";
+import type { Episode, Program, Season, VoteCandidate, VoteResults } from "@/lib/types";
 
 /**
  * 시청자 투표를 거는 프로그램. 솔로남·솔로녀 여럿이 한 회차에 나오는 쪽만이다 — 계약결혼은
  * 두 쌍뿐이라 고를 게 없고, 솔로지옥은 회차 글이 없다.
  */
-/** 머리글의 투표 판·칩에 다는 `id`. 아래 고정 버튼(`VoteBar`)이 이게 지나갔는지 본다. */
-export const VOTE_ENTRY_ID = "vote-entry";
-
 export const VOTE_PROGRAMS: readonly string[] = ["i-am-solo", "i-am-solo-love-goes-on"];
 
 /**
@@ -24,6 +21,11 @@ export function votableEpisode(programId: string, season: Season): Episode | und
   if (!last) return undefined;
   if (season.onAir || Date.now() < Date.parse(voteClosesAt(last.airDate))) return last;
   return undefined;
+}
+
+/** 어느 기수든 투표가 열려 있을 수 있는지 — 상단 바·탭 바의 `투표` 옆 점. */
+export function hasOpenVote(programs: Program[]): boolean {
+  return programs.some((program) => program.seasons.some((season) => votableEpisode(program.id, season)));
 }
 
 const VOTE_WINDOW_DAYS = 7;

@@ -8,7 +8,10 @@
     "backHome": "番組一覧へ",
     "backPrevious": "戻る",
     "theme": "ライト・ダークモードの切り替え",
-    "language": "言語を選ぶ"
+    "language": "言語を選ぶ",
+    "home": "ホーム",
+    "board": "掲示板",
+    "vote": "投票"
   },
   "home": {
     "heading": "番組で見たあの人、\n誰なのか気になったら",
@@ -112,14 +115,18 @@
     "chipLeader": "現在1位 {names}",
     "shareText": "{program} {season} 視聴者投票 — 今回いちばん気になった男性・女性を選んでください。",
     "cardTitle": "今回いちばん気になったのは?",
-    "cardAction": "投票する",
-    "bar": "{season} 今回の投票へ"
+    "cardAction": "投票する"
   },
   "board": {
     "heading": "{program} 掲示板",
     "metaTitle": "{program} 掲示板 — 視聴者トーク",
     "description": "{program}の視聴者が番組について話す掲示板です。",
     "entryLead": "視聴者が番組について話す場所です。",
+    "homeHeading": "掲示板",
+    "homeMetaTitle": "恋愛リアリティ掲示板 — 視聴者トーク",
+    "homeDescription": "恋愛リアリティ番組の視聴者が番組ごとに放送の話をする掲示板です。",
+    "all": "すべて",
+    "chooseBoard": "どの掲示板に書きますか？",
     "latest": "新着",
     "popular": "人気",
     "write": "書く",

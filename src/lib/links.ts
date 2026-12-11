@@ -28,6 +28,8 @@ export const VOTE_PATH = "/vote";
 export const TAKEDOWN_PATH = "/takedown";
 export const PRIVACY_PATH = "/privacy";
 export const TERMS_PATH = "/terms";
+/** 게시판 홈 — 모든 프로그램의 글이 섞인 `전체` 와 프로그램 칩. 한국어 화면만 있다. */
+export const BOARD_HOME_PATH = "/board";
 
 /** 한 프로그램의 기수 목록. `app/[lang]/[program]` 과 짝이다. */
 export function programPath(programId: string): string {
@@ -117,6 +119,11 @@ export function episodeHref(
   return localePath(locale, episodePath(programId, seasonId, airDate));
 }
 
+/** 게시판 홈. `app/[lang]/board` 와 짝이다. 아래 탭 바·상단 바의 `게시판` 이 여기로 간다. */
+export function boardHomeHref(locale: Locale): string {
+  return localePath(locale, BOARD_HOME_PATH);
+}
+
 /**
  * 한 프로그램의 게시판 — 한국어 화면만 있다. `app/[lang]/[program]/board` 와 짝이다.
  * 프로그램 아래에 둔 건 게시판이 프로그램마다 하나라서다(기수와 같은 자리).
@@ -203,4 +210,38 @@ export function switchLocalePath(pathname: string, locale: Locale): string {
 /** 인스타그램 프로필 주소. handle 은 `@` 없이 넣는다. */
 export function instagramUrl(handle: string): string {
   return `https://instagram.com/${handle}`;
+}
+
+/** 아래 탭 바·상단 바의 세 자리. */
+export type NavSection = "home" | "board" | "vote";
+
+/**
+ * 프로그램이 아닌 첫 경로 조각 — 소개·정책·모음 화면. 여기 걸리면 어느 탭도 켜지지 않는다
+ * (`docs/BOARD.md` "입구"). 그 밖의 첫 조각은 프로그램이다.
+ */
+const NON_PROGRAM_SEGMENTS = new Set(
+  [ABOUT_PATH, FAQ_PATH, COUPLES_PATH, EPISODES_PATH, SOLONARA_PATH, TAKEDOWN_PATH, PRIVACY_PATH, TERMS_PATH].map(
+    (path) => path.slice(1),
+  ),
+);
+
+/**
+ * 지금 경로가 어느 탭인지. 홈·프로그램·기수·회차 화면은 `home`, 게시판 홈·프로그램 게시판·글은
+ * `board`, 투표 화면은 `vote`, 소개·정책·모음 화면은 `null`. `pathname` 은 언어로 시작한다.
+ */
+export function navSection(pathname: string): NavSection | null {
+  const [first = "", second] = pathname.split("/").slice(2);
+  if (first === "") return "home";
+  if (`/${first}` === VOTE_PATH) return "vote";
+  if (`/${first}` === BOARD_HOME_PATH || second === "board") return "board";
+  return NON_PROGRAM_SEGMENTS.has(first) ? null : "home";
+}
+
+/**
+ * 아래 탭 바를 걷는 화면 — 글(맨 아래가 댓글 입력창이다)과 글쓰기. 둘 다 `/<프로그램>/board/…`
+ * 아래 한 단계 더 들어간 주소다.
+ */
+export function hidesTabBar(pathname: string): boolean {
+  const [, second, third] = pathname.split("/").slice(2);
+  return second === "board" && third !== undefined && third !== "";
 }

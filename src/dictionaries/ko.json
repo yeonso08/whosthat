@@ -8,7 +8,10 @@
     "backHome": "프로그램 목록으로",
     "backPrevious": "뒤로",
     "theme": "라이트·다크 모드 전환",
-    "language": "언어 선택"
+    "language": "언어 선택",
+    "home": "홈",
+    "board": "게시판",
+    "vote": "투표"
   },
   "home": {
     "heading": "방송에서 본 그 사람,\n누군지 궁금할 때",
@@ -112,14 +115,18 @@
     "chipLeader": "현재 1위 {names}",
     "shareText": "{program} {season} 시청자 투표 — 이번 회 마음에 든 솔로남·솔로녀를 골라 주세요.",
     "cardTitle": "이번 회 누가 좋았나요?",
-    "cardAction": "투표하기",
-    "bar": "{season} 이번 회 투표하기"
+    "cardAction": "투표하기"
   },
   "board": {
     "heading": "{program} 게시판",
     "metaTitle": "{program} 게시판 — 시청자 이야기",
     "description": "{program} 시청자들이 방송 이야기를 나누는 게시판입니다.",
     "entryLead": "시청자들이 방송 이야기를 나누는 곳입니다.",
+    "homeHeading": "게시판",
+    "homeMetaTitle": "연애 예능 게시판 — 시청자 이야기",
+    "homeDescription": "나는 솔로·솔로지옥 등 연애 예능 시청자들이 프로그램별로 방송 이야기를 나누는 게시판입니다.",
+    "all": "전체",
+    "chooseBoard": "어느 게시판에 쓸까요?",
     "latest": "최신",
     "popular": "인기",
     "write": "글쓰기",

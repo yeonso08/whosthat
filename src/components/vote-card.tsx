@@ -10,8 +10,6 @@ import { voteLeaders } from "@/lib/vote";
 import { episodeVotesQuery } from "@/lib/vote-queries";
 
 type Props = {
-  /** 아래 고정 버튼(`VoteBar`)이 이 판이 화면에 있는지 지켜보는 표식. */
-  id: string;
   href: string;
   /** `episodeVotesUrl` 이 만든 그 회차의 투표 주소. */
   endpoint: string;
@@ -36,7 +34,7 @@ const PHOTO_SIZES = "40px";
  *
  * 칩과 같이 처음부터 그려 두고(나중에 나타나면 머리글이 밀린다), 받아 보니 닫혔으면 감춘다.
  */
-export function VoteCard({ id, href, endpoint, title, leaderTemplate, summary, action, candidates }: Props) {
+export function VoteCard({ href, endpoint, title, leaderTemplate, summary, action, candidates }: Props) {
   const { data: results } = useQuery(episodeVotesQuery(endpoint));
 
   if (results && !results.open) return null;
@@ -51,7 +49,6 @@ export function VoteCard({ id, href, endpoint, title, leaderTemplate, summary, a
 
   return (
     <Link
-      id={id}
       href={href}
       className="focus-ring press flex items-center gap-3 rounded-[18px] bg-card p-3.5 shadow-soft"
     >

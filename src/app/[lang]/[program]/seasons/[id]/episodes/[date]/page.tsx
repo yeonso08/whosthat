@@ -5,7 +5,6 @@ import { notFound } from "next/navigation";
 import { AutoAds } from "@/components/ads";
 import { BackLink } from "@/components/back-link";
 import { CollectionLink } from "@/components/collection-link";
-import { VoteBar } from "@/components/vote-bar";
 import { VoteChip } from "@/components/vote-chip";
 import { InstagramIcon } from "@/components/icons";
 import { JsonLd } from "@/components/json-ld";
@@ -53,7 +52,7 @@ import {
 import { OG_ALT } from "@/lib/og";
 import { OG_SIZE } from "@/lib/site";
 import { getCoverage, getEpisodeExcerpt } from "@/lib/types";
-import { VOTE_ENTRY_ID, votableEpisode } from "@/lib/vote";
+import { votableEpisode } from "@/lib/vote";
 
 /** 검색 결과 설명 한 줄의 길이. 더 길면 검색엔진이 중간에서 자른다. */
 const DESCRIPTION_LENGTH = 150;
@@ -220,10 +219,9 @@ export default async function Page({
 
         {/* 투표가 열린 회차는 제목 바로 아래에서 투표 화면으로 잇는다 — 글 맨 아래 줄은
             끝까지 읽은 사람만 본다. */}
-        {/* 칩을 지나치면 아래 고정 버튼(B)이 이어받는다(2026-12-08, 사용자 결정). */}
         {votable && (
           <div className="mt-4">
-            <span id={VOTE_ENTRY_ID} className="inline-flex max-w-full">
+            <span className="inline-flex max-w-full">
               <VoteChip
                 href={voteHref(locale)}
                 endpoint={episodeVotesUrl(programId, season.id, episode.airDate)}
@@ -232,12 +230,6 @@ export default async function Page({
                 candidates={voteCandidates}
               />
             </span>
-            <VoteBar
-              watchId={VOTE_ENTRY_ID}
-              href={voteHref(locale)}
-              endpoint={episodeVotesUrl(programId, season.id, episode.airDate)}
-              label={fill(dict.vote.bar, { season: label })}
-            />
           </div>
         )}
       </header>

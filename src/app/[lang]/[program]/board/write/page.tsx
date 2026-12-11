@@ -2,12 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { BackLink } from "@/components/back-link";
-import { BoardAuthProvider } from "@/components/board-auth";
 import { BoardWrite } from "@/components/board-write";
 import { PageTitle } from "@/components/page-heading";
 import { boardApiUrl, getProgram, getPrograms } from "@/lib/data";
 import { getDictionary, isLocale } from "@/lib/i18n";
-import { boardHref, privacyHref, termsHref } from "@/lib/links";
+import { boardHref } from "@/lib/links";
 import { DEFAULT_LOCALE } from "@/lib/locales";
 
 /** 글쓰기 — 정적 껍데기. 누가 쓰는지·고칠 글은 브라우저가 정한다. 검색에는 안 낸다. */
@@ -35,12 +34,7 @@ export default async function Page({ params }: PageProps<"/[lang]/[program]/boar
   const dict = getDictionary(lang);
 
   return (
-    <BoardAuthProvider
-      api={boardApiUrl()}
-      strings={dict.board}
-      termsHref={termsHref(lang)}
-      privacyHref={privacyHref(lang)}
-    >
+    <>
       {/* 쓰는 화면은 사이드바 없이 가운데 판 하나 — 넓은 화면에서도 쓰는 일에만 눈이 가게 한다. */}
       <main className="mx-auto w-full max-w-[760px] lg:pb-16">
         <header className="gutter pt-6 pb-2 lg:pt-10">
@@ -56,6 +50,6 @@ export default async function Page({ params }: PageProps<"/[lang]/[program]/boar
           </Suspense>
         </div>
       </main>
-    </BoardAuthProvider>
+    </>
   );
 }

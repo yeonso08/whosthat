@@ -8,9 +8,12 @@ import {
 import { notFound } from "next/navigation";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import { BoardAuthProvider } from "@/components/board-auth";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteNav } from "@/components/site-nav";
+import { SiteTabBar } from "@/components/site-sections";
 import { QueryProvider } from "@/components/query-provider";
+import { boardApiUrl, getPrograms } from "@/lib/data";
 import { ThemeProvider } from "@/components/theme-provider";
 import {
   getDictionary,
@@ -20,9 +23,11 @@ import {
   type Locale,
 } from "@/lib/i18n";
 import { BRAND_WORDMARK } from "@/lib/brand";
-import { homeHref } from "@/lib/links";
+import { homeHref, privacyHref, termsHref } from "@/lib/links";
+import { DEFAULT_LOCALE } from "@/lib/locales";
 import { openGraphBase } from "@/lib/seo";
 import { NAVER_SITE_VERIFICATION, SITE_URL } from "@/lib/site";
+import { hasOpenVote } from "@/lib/vote";
 import "../globals.css";
 
 /**
@@ -130,6 +135,9 @@ export default async function RootLayout({
 }: LayoutProps<"/[lang]">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
+  const dict = getDictionary(lang);
+  const korean = lang === DEFAULT_LOCALE;
+  const voteOpen = korean && hasOpenVote(await getPrograms());
 
   return (
     <html
@@ -147,15 +155,21 @@ export default async function RootLayout({
           {/* 본문이 남은 높이를 먹어 푸터를 화면 바닥까지 민다 — 홈처럼 짧은
               화면에서 푸터가 콘텐츠에 바로 붙으면 그 아래 빈 화면이 "덜 그려진
               페이지" 로 읽힌다. */}
-          <SiteNav />
-          {/* 본문이 남은 높이를 먹어 푸터를 화면 바닥까지 민다 — 짧은 화면에서
-              푸터가 콘텐츠에 바로 붙으면 그 아래 빈 화면이 "덜 그려진 페이지" 로
-              읽힌다. 폭은 여기서 묶는다(상단 바는 안 묶인다). */}
-          <div className="mx-auto w-full max-w-[1280px] flex-1">
-            <QueryProvider>{children}</QueryProvider>
-          </div>
-          {/* 레이아웃에 두면 기수를 아무리 늘려도 삭제 창구가 빠지는 화면이 없다. */}
-          <SiteFooter />
+          <QueryProvider>
+            {/* 한국어 화면은 통째로 게시판 로그인 안에 있다 — 상단 바의 로그인과 게시판이 같은
+                상태를 본다. 로그인 모듈은 로그인한 흔적이 있을 때만 받는다(`board-auth.tsx`). */}
+            <MaybeBoardAuth korean={korean} strings={dict.board} lang={lang}>
+              <SiteNav voteOpen={voteOpen} />
+              {/* 본문이 남은 높이를 먹어 푸터를 화면 바닥까지 민다 — 짧은 화면에서
+                  푸터가 콘텐츠에 바로 붙으면 그 아래 빈 화면이 "덜 그려진 페이지" 로
+                  읽힌다. 폭은 여기서 묶는다(상단 바는 안 묶인다). */}
+              <div className="mx-auto w-full max-w-[1280px] flex-1">{children}</div>
+              {/* 레이아웃에 두면 기수를 아무리 늘려도 삭제 창구가 빠지는 화면이 없다. */}
+              <SiteFooter />
+              {/* 휴대폰 아래 탭 바 — 게시판·투표가 한국어만 있어 한국어 화면에만 건다. */}
+              {korean && <SiteTabBar locale={lang} labels={{ home: dict.nav.home, board: dict.nav.board, vote: dict.nav.vote }} voteOpen={voteOpen} />}
+            </MaybeBoardAuth>
+          </QueryProvider>
         </ThemeProvider>
         <Analytics />
         <SpeedInsights />
@@ -163,5 +177,24 @@ export default async function RootLayout({
             이유는 `components/ads.tsx` 에 적어 뒀다. */}
       </body>
     </html>
+  );
+}
+
+function MaybeBoardAuth({
+  korean,
+  strings,
+  lang,
+  children,
+}: {
+  korean: boolean;
+  strings: ReturnType<typeof getDictionary>["board"];
+  lang: Locale;
+  children: React.ReactNode;
+}) {
+  if (!korean) return children;
+  return (
+    <BoardAuthProvider api={boardApiUrl()} strings={strings} termsHref={termsHref(lang)} privacyHref={privacyHref(lang)}>
+      {children}
+    </BoardAuthProvider>
   );
 }

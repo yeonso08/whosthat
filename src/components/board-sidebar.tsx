@@ -1,20 +1,21 @@
 "use client";
 
-import { PenLine } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useBoardAuth, type BoardStrings } from "@/components/board-auth";
-import { Button } from "@/components/ui/button";
+import { BoardWriteButton } from "@/components/board-write-button";
 import { formatCount } from "@/lib/board";
-import { boardHref, boardPostHref, boardWriteHref } from "@/lib/links";
+import { boardHomeHref, boardHref, boardPostHref } from "@/lib/links";
 import type { Locale } from "@/lib/locales";
 import { fill } from "@/lib/template";
 import type { BoardPostSummary } from "@/lib/types";
 
 type Props = {
-  programId: string;
-  programName: string;
+  /** 없으면 게시판 홈(`전체`) — 카드는 `게시판`, 글쓰기는 게시판을 고르는 목록이다. */
+  programId?: string;
+  /** 카드 제목 — `나는 솔로 게시판`·`게시판`. */
+  heading: string;
+  programs: { id: string; name: string }[];
   posterUrl?: string;
   locale: Locale;
   strings: BoardStrings;
@@ -30,18 +31,13 @@ const POPULAR_COUNT = 5;
  * 규칙. **휴대폰에는 없다**: 휴대폰은 떠 있는 글쓰기 버튼과 인기 탭이 같은 일을 한다.
  * 넓은 화면에 휴대폰 화면을 가운데 세워 두면 "모바일을 늘린 것" 으로 반려됐다(2026-12-11).
  */
-export function BoardSidebar({ programId, programName, posterUrl, locale, strings, popular }: Props) {
-  const router = useRouter();
+export function BoardSidebar({ programId, heading, programs, posterUrl, locale, strings, popular }: Props) {
   const { token, me, requireMember, openNickname, signOut } = useBoardAuth();
-
-  function write() {
-    if (requireMember()) router.push(boardWriteHref(locale, programId));
-  }
 
   return (
     <aside className="sticky top-6 hidden self-start lg:block">
       <section className="overflow-hidden rounded-2xl bg-card shadow-soft">
-        <Link href={boardHref(locale, programId)} className="focus-ring-cover flex items-center gap-3.5 p-5">
+        <Link href={programId ? boardHref(locale, programId) : boardHomeHref(locale)} className="focus-ring-cover flex items-center gap-3.5 p-5">
           {posterUrl && (
             <Image
               src={posterUrl}
@@ -52,14 +48,17 @@ export function BoardSidebar({ programId, programName, posterUrl, locale, string
             />
           )}
           <span className="text-[17px] leading-[1.3] font-bold tracking-[-0.02em] break-keep">
-            {fill(strings.heading, { program: programName })}
+            {heading}
           </span>
         </Link>
         <div className="border-t px-5 py-4">
-          <Button onClick={write} className="h-11 w-full gap-1.5 rounded-xl text-[15px] font-bold">
-            <PenLine aria-hidden />
-            {strings.write}
-          </Button>
+          <BoardWriteButton
+            locale={locale}
+            strings={strings}
+            programId={programId}
+            programs={programs}
+            className="h-11 w-full gap-1.5 rounded-xl text-[15px] font-bold"
+          />
           {me?.nickname ? (
             <div className="mt-3 flex items-center justify-between text-[13px]">
               <button type="button" onClick={openNickname} className="focus-ring rounded-md font-bold">
@@ -96,7 +95,7 @@ export function BoardSidebar({ programId, programName, posterUrl, locale, string
             {popular.slice(0, POPULAR_COUNT).map((post, index) => (
               <li key={post.id}>
                 <Link
-                  href={boardPostHref(locale, programId, post.id)}
+                  href={boardPostHref(locale, post.programId, post.id)}
                   className="focus-ring group flex gap-3 rounded-md py-2 text-[14px] leading-[1.45]"
                 >
                   <span className="w-4 flex-none font-lat font-bold text-muted-foreground">{index + 1}</span>

@@ -1,6 +1,6 @@
 # 게시판
 
-마지막 갱신: 2026-12-11
+마지막 갱신: 2026-12-12
 
 프로그램마다 하나씩 있는 시청자 게시판의 규칙·구조·설정. **진행 상황(어디까지 했나·남은 일)은 [`BACKLOG.md`](BACKLOG.md) "콘텐츠 — 게시판" 한 곳**이고, 경위는 [HISTORY §77](history/2026-12.md).
 
@@ -19,14 +19,14 @@
 
 ## 화면
 
-시안은 [`mockups/board/`](mockups/board/) — `list-light-dark.png`(목록, 승인) · `post.png`(글·댓글, 승인) · `login.png` · `tab-flow.png`(아래 탭 바 흐름, 승인).
+시안은 [`mockups/board/`](mockups/board/) — `list-light-dark.png`(목록, 승인) · `post.png`(글·댓글, 승인) · `login.png` · `tab-flow.png`(아래 탭 바 흐름, 승인) · `desktop-entry.png`·`desktop-entry-2.png`(넓은 화면 입구 아홉, 반려) · `desktop-entry-chosen.png`(넓은 화면 입구, 승인).
 
 - **목록**: 블라인드·업비트 라운지형. 한 글 = 프로필 원(닉네임 첫 글자) + 닉네임 · 시간 / 굵은 제목 / 본문 두 줄 / 좋아요·댓글·조회. 사진 있는 글만 오른쪽 68px 정사각 썸네일(넓은 화면 88px). 카드·명찰 없음 — 명찰안을 골랐다가 "명찰 빼고, 목록 사진이 너무 크다" 로 바꿨다. 위에 `최신`·`인기` 탭, 휴대폰은 떠 있는 글쓰기 버튼.
 - **글**: 작성자 줄 → 제목 → 본문 → 사진 → 좋아요 줄 → 굵은 띠 → 댓글(답글 들여쓰기, 글쓴이 댓글에 `작성자`). ⋯ 메뉴는 내 글이면 수정·삭제, 남의 글이면 신고. 휴대폰은 맨 아래 고정 댓글 입력창.
 - **넓은 화면(lg)은 두 단**: 왼쪽 목록·글 판(`rounded-2xl bg-card shadow-soft`), 오른쪽 300px 고정 사이드바(게시판 카드 — 포스터·이름·글쓰기·로그인 상태 / 이번 주 인기글 5 / 규칙 셋). 휴대폰 화면을 가운데 늘린 꼴은 반려됐다(12-11). 넓은 화면에서는 떠 있는 버튼·고정 입력창을 숨기고 입력창은 댓글 끝에 놓인다. 글쓰기는 사이드바 없이 가운데 판 하나.
 - **로그인 창**: 휴대폰은 아래에서 올라오는 판. 버튼은 각 회사 브랜드 색(카카오 노랑·네이버 초록·구글 흰 바탕) — **흑백 원칙의 예외**다(로그인 버튼은 회사 가이드를 따라야 한다). 창 아래에 이용약관·처리방침 링크.
 
-### 입구 — 아래 탭 바 (2026-12-11 결정, 아직 안 만듦)
+### 입구 — 아래 탭 바 + 상단 바 (2026-12-11·12 결정, 2026-12-12 만듦)
 
 게시판 입구가 안 보인다는 지적으로 정했다. 반려된 입구: 기수 화면 **명단 아래 최근 글 판**("누가 내려서 들어가냐"), 프로그램 화면의 게시판 한 줄(지금 있는 것 — 약하다).
 
@@ -39,7 +39,8 @@
 - **글 화면(⑥)은 탭 바 대신 댓글 입력창**, 글쓰기 화면도 탭 바 없음.
 - **기수 화면의 투표 고정 버튼(`VoteBar`)은 뺀다**(탭 바와 자리가 겹치고 투표 탭이 대신한다). 머리글의 투표 판(`VoteCard`)은 그대로. 게시판의 떠 있는 글쓰기는 탭 바 위로 올린다.
 - **영어·일본어 화면엔 탭 바가 없다**(게시판·투표가 한국어만).
-- **넓은 화면의 입구는 아직 디자인을 안 정했다** — 시안 이미지를 여럿 그려 보여 주고 사용자가 고른다(글로 고르게 하지 않는다). 상단 바는 "워드마크·언어·테마만" 규칙이 있으니, 상단 바에 링크를 다는 안을 낸다면 그 규칙을 바꾸는 안이라고 밝힌다.
+- **넓은 화면(lg)은 탭 바 대신 상단 바다**(2026-12-12 사용자 선택, `desktop-entry-chosen.png`): 워드마크 옆 왼쪽에 `홈 · 게시판 · 투표`, 오른쪽에 `로그인`(로그인하면 `○○ 님` — 누르면 닉네임 바꾸기·로그아웃) · 언어 · 테마. 검색창·글쓰기 버튼은 넣지 않는다(사용자가 뺐다). 반려된 안 여덟과 이유는 [DESIGN](DESIGN.md) "상단 바". "상단 바는 워드마크·언어·테마만" 규칙을 이때 바꿨다.
+- **어느 화면이 어느 탭인지·탭 바를 걷는 화면은 `lib/links.ts` 의 `navSection`·`hidesTabBar` 한 곳이다.** 투표 점은 `lib/vote.ts` `hasOpenVote`(빌드 때 `votableEpisode` 기준 — 실제로 열렸는지는 API 가 정한다).
 - 이건 승인된 홈·기수 화면 모두에 걸리는 변화다 — 만들 때 다른 부분은 건드리지 않는다.
 
 ## 구조
@@ -53,7 +54,7 @@
 
 ### API — nukko-admin-api `app/routers/board.py` (PR #90, 아직 운영에 없음)
 
-- 읽기(로그인 없음): `GET /board/{program}/posts?sort=latest|popular&page`(20개씩) · `GET /board/posts/{id}`(댓글 포함) · `POST /board/posts/{id}/view`.
+- 읽기(로그인 없음): `GET /board/{program}/posts?sort=latest|popular&page`(20개씩) · `GET /board/posts?sort&page`(모든 게시판 — 게시판 홈 `전체`, 2026-12-12) · `GET /board/posts/{id}`(댓글 포함) · `POST /board/posts/{id}/view`.
 - 쓰기(로그인): `GET/PUT /board/me`(닉네임) · `POST /board/{program}/posts` · `PATCH/DELETE /board/posts/{id}` · `GET /board/posts/{id}/me` · `POST /board/posts/{id}/comments` · `DELETE /board/comments/{id}` · `PUT/DELETE` 좋아요(글·댓글) · `POST /board/reports` · `POST /board/images`.
 - 로그인 확인은 Supabase JWKS, `app_metadata.provider` 가 `kakao`·`google`·`custom:naver` 인 것만(`app/auth.py` `require_member`).
 - **요청 하나에 SQL 한 문장**, 투표와 같은 데운 연결(`app/database.py` `run_visitor`).
@@ -62,11 +63,12 @@
 
 ### 사이트 — whosthat `feat/board-ui`
 
-- 경로: `/ko/<program>/board`(목록, `revalidate=60`) · `/ko/<program>/board/<postId>`(글, `revalidate=300`, `generateStaticParams` 는 `[]` — 첫 요청 때 그린다) · `/ko/<program>/board/write`(`?edit=` 수정, noindex). 글 주소가 다른 프로그램이면 맞는 주소로 308.
+- 경로: `/ko/board`(게시판 홈 — `전체` + 프로그램 칩, `revalidate=60`) · `/ko/<program>/board`(목록, `revalidate=60`, 위에 같은 칩 줄) · `/ko/<program>/board/<postId>`(글, `revalidate=300`, `generateStaticParams` 는 `[]` — 첫 요청 때 그린다) · `/ko/<program>/board/write`(`?edit=` 수정, noindex). 글 주소가 다른 프로그램이면 맞는 주소로 308.
 - **글 페이지는 서버가 그린다** — "전 페이지 정적" 의 첫 예외([ARCHITECTURE](ARCHITECTURE.md)). API 가 죽어도 캐시해 둔 페이지는 뜬다. 좋아요·내 상태·로그인처럼 사람마다 다른 것만 브라우저가 TanStack Query 로 읽는다(`lib/board-queries.ts`).
 - 색인: `lib/seo.ts` — 글은 본문 + 보이는 댓글이 200자 이상이면 색인, 게시판 목록은 글 5개 이상이면 색인. 나머지는 `noindex, follow`.
 - 로그인: `lib/supabase.ts`(공개 URL·publishable 키가 코드에 박혀 있다 — 공개 값), PKCE, 세션은 localStorage. `components/board-auth.tsx` 가 로그인 창·닉네임 창.
-- 파일: `components/board-{auth,list,post,write,sidebar}.tsx` · `lib/board.ts`(상수·시간 표기) · `lib/board-queries.ts` · `lib/links.ts`(`boardHref` 등·`termsHref`) · `lib/data.ts`(`getBoardPosts`·`getBoardPost`) · 사전 `board` 절.
+- **로그인 상태는 한국어 화면 전체가 하나다** — `BoardAuthProvider` 가 레이아웃(`app/[lang]/layout.tsx`)에서 한국어 화면을 감싼다(상단 바의 로그인 때문). 그 대신 **supabase-js 는 로그인 흔적(localStorage `sb-…-auth-token`)이 있을 때만 받는다** — 로그인한 적 없는 방문자 대부분에게 무게를 싣지 않으려는 것이다(`board-auth.tsx` `hasAuthTrace`). 로그인 창의 버튼을 누를 때는 그때 받는다.
+- 파일: `components/board-{auth,list,post,write,sidebar,chips,write-button}.tsx` · `components/site-sections.tsx`(탭 바·상단 바 셋) · `components/header-account.tsx`(상단 바 로그인) · `lib/board.ts`(상수·시간 표기) · `lib/board-queries.ts` · `lib/links.ts`(`boardHref` 등·`termsHref`) · `lib/data.ts`(`getBoardPosts`·`getBoardPost`) · 사전 `board` 절.
 - 프로그램 화면(한국어)에 게시판 줄 하나(`ListPanel` + `CollectionLink`) — 탭 바가 생기면 남길지 다시 본다.
 - 광고(`AutoAds`)는 게시판에 아직 안 건다 — 관리자 신고·숨김이 생긴 뒤에.
 
@@ -100,6 +102,7 @@ NUKKO_API_URL=http://127.0.0.1:8000 pnpm dev
 
 - 운영 API 에는 아직 `/board` 가 없어서 **로컬 API 를 띄워야** 게시판이 뜬다(DB 는 운영 서울 DB 를 그대로 쓴다 — 표는 이미 있다).
 - **다른 컴퓨터의 `nukko-admin-api/.env` 는 아직 뭄바이일 수 있다** — `DATABASE_URL`(`postgresql+asyncpg://postgres.zxvibhpdpuswzsgaeijk:…@aws-1-ap-northeast-2.pooler.supabase.com:5432/postgres`)·`SUPABASE_URL=https://zxvibhpdpuswzsgaeijk.supabase.co`·`SUPABASE_SECRET_KEY`(서울 `sb_secret_…`, 대시보드 Settings → API Keys)로 바꾼다. 관리자 `nukko-admin/.env.local` 도 서울 URL·publishable 키로.
+- **로컬 API 를 띄운 채 `pnpm build` 를 돌리지 않는다** — 빌드가 페이지마다 동시에 불러 Supabase 세션 풀러 상한(15)을 채우고, 운영 API 도 같은 풀러를 쓴다(2026-12-12 에 한 번 걸렸다, HISTORY §78). 화면 확인은 `pnpm dev` 로 한다.
 - 로그인은 카카오·구글은 localhost 로 돌아올 수 있지만 **네이버는 앱에 nukko.net 만** 있어 운영에서만 끝까지 된다.
 - 시험 글·시험 사용자는 2026-12-11 에 모두 지웠다(게시판 표 행 0).
 

@@ -22,7 +22,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { BOARD_QUERY_ROOT, BoardError, boardMeQuery, setNickname } from "@/lib/board-queries";
 import type { Dictionary } from "@/lib/i18n";
-import { signIn, supabase, type LoginProvider } from "@/lib/supabase";
+import type { LoginProvider } from "@/lib/supabase";
 import { fill } from "@/lib/template";
 import type { BoardMe } from "@/lib/types";
 
@@ -56,6 +56,18 @@ export function useBoardAuth(): BoardAuth {
  */
 const RETURNING_KEY = "board-login-returning";
 
+/**
+ * 이 브라우저에 로그인 흔적이 있는지 — Supabase 가 localStorage 에 두는 세션·PKCE 열쇠
+ * (`sb-<프로젝트>-auth-token…`). **로그인 모듈(`lib/supabase.ts`, supabase-js)은 흔적이 있을 때만
+ * 받는다** — 이 Provider 가 한국어 화면 전체(상단 바의 로그인)를 감싸서, 로그인한 적 없는
+ * 방문자 대부분에게 그 무게를 싣지 않으려는 것이다. 로그인 창의 버튼을 누를 때는 그때 받는다.
+ */
+function hasAuthTrace(): boolean {
+  return Object.keys(localStorage).some((key) => key.startsWith("sb-") && key.includes("-auth-token"));
+}
+
+const loadSupabase = () => import("@/lib/supabase");
+
 type Props = {
   api: string;
   strings: BoardStrings;
@@ -65,7 +77,8 @@ type Props = {
 };
 
 /**
- * 게시판 화면을 감싸 로그인 상태와 두 창(로그인·닉네임)을 둔다. 세션은 Supabase 가 브라우저에
+ * 한국어 화면 전체를 감싸(`app/[lang]/layout.tsx`) 로그인 상태와 두 창(로그인·닉네임)을 둔다 —
+ * 상단 바의 로그인과 게시판이 같은 상태를 본다. 세션은 Supabase 가 브라우저에
  * 들고 있고(`lib/supabase.ts`), 게시판 이름표(닉네임·차단)는 API 에서 읽는다.
  */
 export function BoardAuthProvider({ api, strings, termsHref, privacyHref, children }: Props) {
@@ -74,10 +87,20 @@ export function BoardAuthProvider({ api, strings, termsHref, privacyHref, childr
   const [dialog, setDialog] = useState<"login" | "nickname" | null>(null);
 
   useEffect(() => {
-    const auth = supabase().auth;
-    auth.getSession().then(({ data }) => setToken(data.session?.access_token));
-    const { data } = auth.onAuthStateChange((_event, session) => setToken(session?.access_token));
-    return () => data.subscription.unsubscribe();
+    if (!hasAuthTrace()) return;
+    let unsubscribe = () => {};
+    let cancelled = false;
+    loadSupabase().then(({ supabase }) => {
+      if (cancelled) return;
+      const auth = supabase().auth;
+      auth.getSession().then(({ data }) => setToken(data.session?.access_token));
+      const { data } = auth.onAuthStateChange((_event, session) => setToken(session?.access_token));
+      unsubscribe = () => data.subscription.unsubscribe();
+    });
+    return () => {
+      cancelled = true;
+      unsubscribe();
+    };
   }, []);
 
   const me = useQuery(boardMeQuery(api, token)).data;
@@ -115,6 +138,7 @@ export function BoardAuthProvider({ api, strings, termsHref, privacyHref, childr
       requireMember,
       openNickname: () => setDialog("nickname"),
       signOut: async () => {
+        const { supabase } = await loadSupabase();
         await supabase().auth.signOut();
         queryClient.removeQueries({ queryKey: [BOARD_QUERY_ROOT, "me"] });
       },
@@ -190,6 +214,7 @@ function LoginDialog({
   async function start(provider: LoginProvider) {
     setPending(provider);
     sessionStorage.setItem(RETURNING_KEY, "1");
+    const { signIn } = await loadSupabase();
     await signIn(provider);
   }
 

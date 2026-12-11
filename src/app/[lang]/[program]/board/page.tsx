@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BackLink } from "@/components/back-link";
-import { BoardAccount, BoardAuthProvider } from "@/components/board-auth";
+import { BoardAccount } from "@/components/board-auth";
+import { BoardChips } from "@/components/board-chips";
 import { BoardList } from "@/components/board-list";
 import { BoardSidebar } from "@/components/board-sidebar";
 import { PageTitle } from "@/components/page-heading";
 import { boardApiUrl, getBoardPosts, getProgram, getPrograms } from "@/lib/data";
-import { fill, getDictionary, isLocale, localizeProgramShortName } from "@/lib/i18n";
-import { boardHref, privacyHref, programHref, termsHref } from "@/lib/links";
+import { boardPrograms, fill, getDictionary, isLocale, localizeProgramShortName } from "@/lib/i18n";
+import { boardHref, programHref } from "@/lib/links";
 import { DEFAULT_LOCALE } from "@/lib/locales";
 import { isBoardIndexable, openGraphBase } from "@/lib/seo";
 
@@ -55,18 +56,14 @@ export default async function Page({ params }: PageProps<"/[lang]/[program]/boar
 
   const dict = getDictionary(lang);
   const programName = localizeProgramShortName(programId, lang);
-  const [initialLatest, popular] = await Promise.all([
+  const [initialLatest, popular, programs] = await Promise.all([
     getBoardPosts(programId, revalidate),
     getBoardPosts(programId, revalidate, "popular"),
+    getPrograms().then((all) => boardPrograms(all, lang)),
   ]);
 
   return (
-    <BoardAuthProvider
-      api={boardApiUrl()}
-      strings={dict.board}
-      termsHref={termsHref(lang)}
-      privacyHref={privacyHref(lang)}
-    >
+    <>
       {/* 휴대폰은 한 줄 기둥, 넓은 화면은 목록 판 + 오른쪽 사이드바 두 단이다(`BoardSidebar`). */}
       <main className="mx-auto w-full max-w-[1120px]">
         <header className="gutter flex items-start justify-between gap-3 pt-6 pb-4 lg:pt-10 lg:pb-6">
@@ -78,11 +75,15 @@ export default async function Page({ params }: PageProps<"/[lang]/[program]/boar
             <BoardAccount strings={dict.board} />
           </div>
         </header>
+        <div className="pb-3 lg:pb-5">
+          <BoardChips locale={lang} allLabel={dict.board.all} programs={programs} current={programId} />
+        </div>
         <div className="lg:gutter lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-8 lg:pb-16">
           <div className="min-w-0">
             <BoardList
               api={boardApiUrl()}
               programId={programId}
+              programs={programs}
               locale={lang}
               strings={dict.board}
               initialLatest={initialLatest}
@@ -90,7 +91,8 @@ export default async function Page({ params }: PageProps<"/[lang]/[program]/boar
           </div>
           <BoardSidebar
             programId={programId}
-            programName={programName}
+            heading={fill(dict.board.heading, { program: programName })}
+            programs={programs}
             posterUrl={program.posterUrl}
             locale={lang}
             strings={dict.board}
@@ -98,6 +100,6 @@ export default async function Page({ params }: PageProps<"/[lang]/[program]/boar
           />
         </div>
       </main>
-    </BoardAuthProvider>
+    </>
   );
 }

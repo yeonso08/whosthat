@@ -72,11 +72,13 @@ export function boardApiUrl(): string {
  * 잠깐 죽어도 Vercel 이 들고 있던 페이지가 그대로 나간다(다시 그리기만 실패한다).
  */
 export async function getBoardPosts(
-  programId: string,
+  /** `null` 이면 모든 게시판의 글이 섞인다 — 게시판 홈(`/ko/board`)의 `전체`. */
+  programId: string | null,
   revalidate: number,
   sort: BoardSort = "latest",
 ): Promise<BoardPostPage> {
-  const response = await fetch(`${API_URL}/board/${programId}/posts?sort=${sort}`, { next: { revalidate } });
+  const list = programId === null ? "posts" : `${programId}/posts`;
+  const response = await fetch(`${API_URL}/board/${list}?sort=${sort}`, { next: { revalidate } });
   if (!response.ok) throw new Error(`게시판을 못 읽었습니다 (${response.status})`);
   return response.json() as Promise<BoardPostPage>;
 }

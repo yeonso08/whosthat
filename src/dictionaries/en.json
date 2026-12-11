@@ -8,7 +8,10 @@
     "backHome": "Back to programs",
     "backPrevious": "Back",
     "theme": "Toggle light and dark mode",
-    "language": "Choose a language"
+    "language": "Choose a language",
+    "home": "Home",
+    "board": "Board",
+    "vote": "Vote"
   },
   "home": {
     "heading": "Saw someone on the show?\nFind out who they are.",
@@ -112,14 +115,18 @@
     "chipLeader": "Leading: {names}",
     "shareText": "{program} {season} viewer vote: pick the man and woman you liked most this episode.",
     "cardTitle": "Who did you like this episode?",
-    "cardAction": "Vote",
-    "bar": "Vote on {season} this episode"
+    "cardAction": "Vote"
   },
   "board": {
     "heading": "{program} board",
     "metaTitle": "{program} board — viewer talk",
     "description": "A board where {program} viewers talk about the show.",
     "entryLead": "Where viewers talk about the show.",
+    "homeHeading": "Board",
+    "homeMetaTitle": "Dating show board — viewer talk",
+    "homeDescription": "A board where viewers of dating shows talk about each episode, one board per show.",
+    "all": "All",
+    "chooseBoard": "Which board?",
     "latest": "Latest",
     "popular": "Popular",
     "write": "Write",

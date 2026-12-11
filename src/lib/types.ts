@@ -546,6 +546,8 @@ export type BoardSort = "latest" | "popular";
 
 export type BoardPostSummary = {
   id: number;
+  /** 글이 있는 게시판. 게시판 홈(`전체`)이 글마다 프로그램 이름을 달고 글 주소를 만든다. */
+  programId: string;
   title: string;
   /** 본문 앞 140자. 목록이 두 줄로 자른다. */
   excerpt: string;

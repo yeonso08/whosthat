@@ -46,12 +46,16 @@ async function request<T>(url: string, init: RequestInit & { token?: string } = 
   return (response.status === 204 ? undefined : await response.json()) as T;
 }
 
-/** 목록. 최신 첫 쪽은 서버가 그려 둔 것을 `initialData` 로 받는다. */
-export function boardListQuery(api: string, programId: string, sort: BoardSort) {
+/**
+ * 목록. 최신 첫 쪽은 서버가 그려 둔 것을 `initialData` 로 받는다. `programId` 가 `null` 이면
+ * 모든 게시판의 글(게시판 홈의 `전체`)이다.
+ */
+export function boardListQuery(api: string, programId: string | null, sort: BoardSort) {
+  const list = programId === null ? "posts" : `${programId}/posts`;
   return infiniteQueryOptions({
-    queryKey: [BOARD_QUERY_ROOT, "list", programId, sort],
+    queryKey: [BOARD_QUERY_ROOT, "list", programId ?? "all", sort],
     queryFn: ({ pageParam, signal }) =>
-      request<BoardPostPage>(`${api}/${programId}/posts?sort=${sort}&page=${pageParam}`, { signal }),
+      request<BoardPostPage>(`${api}/${list}?sort=${sort}&page=${pageParam}`, { signal }),
     initialPageParam: 1,
     getNextPageParam: (last) => (last.hasNext ? last.page + 1 : undefined),
   });

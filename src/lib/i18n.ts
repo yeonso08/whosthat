@@ -32,7 +32,7 @@ import { hasRegisteredStrings, lookupProgramStrings } from "./program-strings";
 import { lookupAlias, lookupSpecial } from "./translations";
 import type { ProgramStrings } from "./types";
 import { getAirPeriod, getFinalCouples } from "./types";
-import type { CastMember, Coverage, Episode, Season, Totals } from "./types";
+import type { CastMember, Coverage, Episode, Program, Season, Totals } from "./types";
 
 // 언어 목록은 `locales.ts` 가 갖고 있지만, 화면 쪽 파일이 두 군데서 가져오지
 // 않게 여기서 그대로 내보낸다.
@@ -187,6 +187,14 @@ export function localizeProgramName(programId: string, locale: Locale): string {
 export function localizeProgramShortName(programId: string, locale: Locale): string {
   const strings = programStrings(programId, locale);
   return strings.shortName || strings.name;
+}
+
+/**
+ * 게시판 칩 줄·글쓰기 고르기·`전체` 글의 프로그램 이름 — 홈 진열대와 같은 순서의 짧은 이름.
+ * 클라이언트 컴포넌트가 받는 최소 모양이다.
+ */
+export function boardPrograms(programs: Program[], locale: Locale): { id: string; name: string }[] {
+  return programs.map((program) => ({ id: program.id, name: localizeProgramShortName(program.id, locale) }));
 }
 
 /** 33 → "33기" / "Season 33" / "シーズン33". 라벨은 저장하지 않고 번호에서 만든다. */

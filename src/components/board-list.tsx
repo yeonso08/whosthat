@@ -1,28 +1,35 @@
 "use client";
 
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { Eye, Heart, MessageCircle, PenLine } from "lucide-react";
+import { Eye, Heart, MessageCircle } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { useBoardAuth, type BoardStrings } from "@/components/board-auth";
+import type { BoardStrings } from "@/components/board-auth";
+import { BoardWriteButton } from "@/components/board-write-button";
+import { TAB_BAR_HEIGHT } from "@/components/site-sections";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { avatarLetter, formatBoardTime, formatCount } from "@/lib/board";
 import { boardListQuery } from "@/lib/board-queries";
-import { boardPostHref, boardWriteHref } from "@/lib/links";
+import { boardPostHref } from "@/lib/links";
 import type { Locale } from "@/lib/locales";
 import type { BoardPostPage, BoardPostSummary, BoardSort } from "@/lib/types";
 
 type Props = {
   api: string;
-  programId: string;
+  /** `null` 이면 게시판 홈의 `전체` — 모든 게시판의 글이 섞이고 글마다 프로그램 이름이 붙는다. */
+  programId: string | null;
+  /** 칩 줄과 같은 순서의 게시판들. 글쓰기(`전체` 에서 고르기)와 글의 프로그램 이름에 쓴다. */
+  programs: { id: string; name: string }[];
   locale: Locale;
   strings: BoardStrings;
   /** 서버가 그려 둔 최신 첫 쪽. 검색엔진이 받는 HTML 도 이것이다. */
   initialLatest: BoardPostPage;
 };
+
+/** 떠 있는 글쓰기와 탭 바 사이(px). */
+const WRITE_GAP = 14;
 
 /** 목록 오른쪽 썸네일 — 시안의 68px 정사각, 넓은 화면은 88px. 큰 사진은 반려됐다(2026-12-11). */
 const THUMB_SIZE = 88;
@@ -31,10 +38,9 @@ const THUMB_SIZE = 88;
  * 게시판 목록. 첫 화면(최신 1쪽)은 서버가 그린 것을 그대로 받고, 탭을 바꾸거나 "더 보기" 를
  * 누를 때부터 브라우저가 API 를 부른다.
  */
-export function BoardList({ api, programId, locale, strings, initialLatest }: Props) {
+export function BoardList({ api, programId, programs, locale, strings, initialLatest }: Props) {
   const [sort, setSort] = useState<BoardSort>("latest");
-  const router = useRouter();
-  const { requireMember } = useBoardAuth();
+  const programNames = new Map(programs.map((program) => [program.id, program.name]));
 
   const query = useInfiniteQuery({
     ...boardListQuery(api, programId, sort),
@@ -43,10 +49,6 @@ export function BoardList({ api, programId, locale, strings, initialLatest }: Pr
       : {}),
   });
   const posts = query.data?.pages.flatMap((page) => page.items) ?? [];
-
-  function write() {
-    if (requireMember()) router.push(boardWriteHref(locale, programId));
-  }
 
   return (
     <>
@@ -80,7 +82,8 @@ export function BoardList({ api, programId, locale, strings, initialLatest }: Pr
               <li key={post.id} className="border-b lg:last:border-b-0">
                 <BoardPostRow
                   post={post}
-                  href={boardPostHref(locale, programId, post.id)}
+                  href={boardPostHref(locale, post.programId, post.id)}
+                  programName={programId === null ? programNames.get(post.programId) : undefined}
                   locale={locale}
                   strings={strings}
                 />
@@ -103,16 +106,19 @@ export function BoardList({ api, programId, locale, strings, initialLatest }: Pr
         )}
       </div>
 
-      {/* 글쓰기는 화면 아래 떠 있다 — 목록을 어디까지 내렸든 엄지 자리에 있어야 한다.
-          넓은 화면은 사이드바에 버튼이 있어 띄우지 않는다. */}
-      <div className="pointer-events-none sticky bottom-6 z-10 mt-6 flex justify-end gutter lg:hidden">
-        <Button
-          onClick={write}
+      {/* 글쓰기는 화면 아래 떠 있다 — 목록을 어디까지 내렸든 엄지 자리에 있어야 한다. 아래 탭 바
+          위로 올라선다. 넓은 화면은 사이드바에 버튼이 있어 띄우지 않는다. */}
+      <div
+        className="pointer-events-none sticky z-10 mt-6 flex justify-end gutter lg:hidden"
+        style={{ bottom: `calc(${TAB_BAR_HEIGHT + WRITE_GAP}px + env(safe-area-inset-bottom))` }}
+      >
+        <BoardWriteButton
+          locale={locale}
+          strings={strings}
+          programId={programId ?? undefined}
+          programs={programs}
           className="pointer-events-auto h-12 gap-1.5 rounded-full px-5 text-[15px] font-bold shadow-lifted"
-        >
-          <PenLine aria-hidden />
-          {strings.write}
-        </Button>
+        />
       </div>
     </>
   );
@@ -125,11 +131,14 @@ export function BoardList({ api, programId, locale, strings, initialLatest }: Pr
 function BoardPostRow({
   post,
   href,
+  programName,
   locale,
   strings,
 }: {
   post: BoardPostSummary;
   href: string;
+  /** 게시판 홈 `전체` 에서만 — 어느 게시판 글인지 작성자 줄 끝에 단다. */
+  programName?: string;
   locale: Locale;
   strings: BoardStrings;
 }) {
@@ -141,6 +150,7 @@ function BoardPostRow({
         <time dateTime={post.createdAt} suppressHydrationWarning className="text-muted-foreground">
           · {formatBoardTime(post.createdAt, locale)}
         </time>
+        {programName && <span className="ml-auto font-bold text-muted-foreground">{programName}</span>}
       </div>
       <div className="mt-2.5 flex gap-3.5">
         <div className="min-w-0 flex-1">

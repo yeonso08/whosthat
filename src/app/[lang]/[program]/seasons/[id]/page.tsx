@@ -9,7 +9,6 @@ import { JsonLd } from "@/components/json-ld";
 import { GroupHeading, PageEyebrow } from "@/components/page-heading";
 import { PreviousSeasonLink } from "@/components/previous-season-link";
 import { SeasonEpisodes } from "@/components/season-episodes";
-import { VoteBar } from "@/components/vote-bar";
 import { VoteCard } from "@/components/vote-card";
 import {
   episodeVotesUrl,
@@ -45,7 +44,7 @@ import {
   showsSeasonFacts,
 } from "@/lib/seo";
 import { getCoverage, getFinalCouples, hasAiringFacts } from "@/lib/types";
-import { VOTE_ENTRY_ID, votableEpisode } from "@/lib/vote";
+import { votableEpisode } from "@/lib/vote";
 
 /**
  * 머리글 포스터의 폭. 프로그램 화면(120px)보다 한 단계 작다 — 여기서 포스터는
@@ -330,12 +329,12 @@ export default async function Page({
             </p>
           )}
 
-          {/* 시청자 투표 판(A) + 지나친 뒤 아래 고정 버튼(B), 2026-12-08 사용자 결정. 그전의
-              칩 한 줄은 지나쳐서 판으로 키웠다 — 명단이 판 높이만큼 내려가는 건 받아들였다. */}
+          {/* 시청자 투표 판(A), 2026-12-08 사용자 결정. 그전의 칩 한 줄은 지나쳐서 판으로 키웠다 —
+              명단이 판 높이만큼 내려가는 건 받아들였다. 지나친 뒤 아래 고정 버튼(B)은 2026-12-12 에
+              뺐다 — 아래 탭 바와 자리가 겹치고 탭 바의 `투표` 가 같은 일을 한다. */}
           {voteCandidates && voteEndpoint && (
             <div className="mt-4">
               <VoteCard
-                id={VOTE_ENTRY_ID}
                 href={voteHref(lang)}
                 endpoint={voteEndpoint}
                 title={dict.vote.cardTitle}
@@ -343,12 +342,6 @@ export default async function Page({
                 summary={dict.vote.episodeLinkSummary}
                 action={dict.vote.cardAction}
                 candidates={voteCandidates}
-              />
-              <VoteBar
-                watchId={VOTE_ENTRY_ID}
-                href={voteHref(lang)}
-                endpoint={voteEndpoint}
-                label={fill(dict.vote.bar, { season: label })}
               />
             </div>
           )}
