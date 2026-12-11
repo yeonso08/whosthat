@@ -537,3 +537,69 @@ export type SolonaraSeason = {
   stay: { name: string; address: string | null } | null;
   items: SolonaraItem[];
 };
+
+/**
+ * 게시판 — 프로그램마다 하나(`docs/BOARD.md`). API(`nukko-admin-api` `routers/board.py`)의 응답
+ * 모양 그대로다. 사람은 닉네임으로만 보인다 — 사용자 id 는 API 가 내지 않는다.
+ */
+export type BoardSort = "latest" | "popular";
+
+export type BoardPostSummary = {
+  id: number;
+  title: string;
+  /** 본문 앞 140자. 목록이 두 줄로 자른다. */
+  excerpt: string;
+  nickname: string;
+  createdAt: string;
+  likeCount: number;
+  commentCount: number;
+  viewCount: number;
+  /** 글의 첫 사진. */
+  thumbnail: string | null;
+};
+
+export type BoardPostPage = {
+  items: BoardPostSummary[];
+  page: number;
+  hasNext: boolean;
+};
+
+export type BoardComment = {
+  id: number;
+  parentId: number | null;
+  /** 지운 댓글은 답글이 남아 있을 때만 자리로 온다 — 그때 닉네임·내용이 비어 있다. */
+  nickname: string | null;
+  isPostAuthor: boolean;
+  body: string;
+  image: string | null;
+  deleted: boolean;
+  createdAt: string;
+  likeCount: number;
+};
+
+export type BoardPost = {
+  id: number;
+  programId: string;
+  title: string;
+  body: string;
+  images: string[];
+  nickname: string;
+  createdAt: string;
+  updatedAt: string;
+  likeCount: number;
+  viewCount: number;
+  comments: BoardComment[];
+};
+
+/** 로그인한 사람의 게시판 이름표. 닉네임이 없으면 아직 가입 전이다. */
+export type BoardMe = { nickname: string | null; banned: boolean };
+
+/** 한 글에서 로그인한 사람에게만 다른 것. */
+export type BoardMyState = {
+  liked: boolean;
+  likedComments: number[];
+  mine: boolean;
+  myComments: number[];
+};
+
+export type BoardReportReason = "abuse" | "privacy" | "spam" | "sexual" | "other";

@@ -53,6 +53,8 @@ import {
   type Episode,
   type Program,
   type Season,
+  type BoardPost,
+  type BoardPostPage,
 } from "./types";
 
 /** JSON-LD 한 덩어리. 스키마가 자유 형식이라 여기까지만 좁힌다. */
@@ -113,6 +115,38 @@ export function isEpisodeIndexable(episode: Episode): boolean {
  */
 export function isProgramIndexable(program: Program): boolean {
   return program.seasons.some(isIndexable);
+}
+
+/**
+ * 게시판 글을 색인에 올리는 최소 분량(본문 + 보이는 댓글, 글자 수). 회차 글(600자)보다 낮은
+ * 건 게시판 글은 원래 짧고, 댓글이 붙으며 길어지기 때문이다. "ㅋㅋ 공감" 한 줄짜리 글 수백
+ * 편이 색인되면 회차 글과 같은 이유로 사이트 전체가 얇게 읽힌다(애드센스가 네 번 "가치 없는
+ * 콘텐츠" 로 떨어뜨린 그 판정). 댓글이 붙어 넘으면 저절로 색인으로 돌아온다.
+ */
+const BOARD_POST_MIN_LENGTH = 200;
+
+export function isBoardPostIndexable(post: BoardPost): boolean {
+  const comments = post.comments.filter((comment) => !comment.deleted);
+  const length = post.body.length + comments.reduce((sum, comment) => sum + comment.body.length, 0);
+  return length >= BOARD_POST_MIN_LENGTH;
+}
+
+/**
+ * 게시판 목록을 색인에 올리는 최소 글 수. 글이 몇 개 없는 게시판은 "아직 글이 없습니다" 에
+ * 가까운 얇은 화면이다 — 명단 빈 기수를 뺀 것과 같은 이유로 뺐다가, 글이 차면 돌아온다.
+ */
+const BOARD_MIN_POSTS = 5;
+
+export function isBoardIndexable(page: BoardPostPage): boolean {
+  return page.items.length >= BOARD_MIN_POSTS;
+}
+
+/** 글의 검색 설명 — 본문 앞부분을 한 줄로. 줄바꿈·연속 공백은 검색 결과에서 의미가 없다. */
+const BOARD_DESCRIPTION_LENGTH = 140;
+
+export function boardPostDescription(post: BoardPost): string {
+  const text = post.body.replace(/\s+/g, " ").trim();
+  return text.length > BOARD_DESCRIPTION_LENGTH ? `${text.slice(0, BOARD_DESCRIPTION_LENGTH)}…` : text;
 }
 
 /**

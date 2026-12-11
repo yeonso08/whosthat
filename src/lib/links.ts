@@ -27,6 +27,7 @@ export const SOLONARA_PATH = "/solonara";
 export const VOTE_PATH = "/vote";
 export const TAKEDOWN_PATH = "/takedown";
 export const PRIVACY_PATH = "/privacy";
+export const TERMS_PATH = "/terms";
 
 /** 한 프로그램의 기수 목록. `app/[lang]/[program]` 과 짝이다. */
 export function programPath(programId: string): string {
@@ -116,6 +117,33 @@ export function episodeHref(
   return localePath(locale, episodePath(programId, seasonId, airDate));
 }
 
+/**
+ * 한 프로그램의 게시판 — 한국어 화면만 있다. `app/[lang]/[program]/board` 와 짝이다.
+ * 프로그램 아래에 둔 건 게시판이 프로그램마다 하나라서다(기수와 같은 자리).
+ */
+export function boardPath(programId: string): string {
+  return `${programPath(programId)}/board`;
+}
+
+export function boardHref(locale: Locale, programId: string): string {
+  return localePath(locale, boardPath(programId));
+}
+
+/** 글 한 편. 글 번호는 게시판을 통틀어 하나라 주소만으로 글이 정해진다. */
+export function boardPostPath(programId: string, postId: number): string {
+  return `${boardPath(programId)}/${postId}`;
+}
+
+export function boardPostHref(locale: Locale, programId: string, postId: number): string {
+  return localePath(locale, boardPostPath(programId, postId));
+}
+
+/** 글쓰기. `edit` 을 주면 그 글을 고친다. */
+export function boardWriteHref(locale: Locale, programId: string, edit?: number): string {
+  const path = localePath(locale, `${boardPath(programId)}/write`);
+  return edit === undefined ? path : `${path}?edit=${edit}`;
+}
+
 /** 최종 커플 모음. `app/[lang]/couples` 와 짝이다. */
 export function couplesHref(locale: Locale): string {
   return localePath(locale, COUPLES_PATH);
@@ -154,6 +182,11 @@ export function takedownHref(locale: Locale): string {
 /** 개인정보 처리방침. `app/[lang]/privacy` 와 짝이다. */
 export function privacyHref(locale: Locale): string {
   return localePath(locale, PRIVACY_PATH);
+}
+
+/** 이용약관(게시판). `app/[lang]/terms` 와 짝이다. */
+export function termsHref(locale: Locale): string {
+  return localePath(locale, TERMS_PATH);
 }
 
 /**

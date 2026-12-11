@@ -19,6 +19,8 @@ import {
   getFinalCouples,
   type EarlierAppearance,
   type LatestEpisode,
+  type BoardPost,
+  type BoardPostPage,
   type Program,
   type ProgramCouples,
   type ProgramEpisodes,
@@ -53,6 +55,33 @@ export function episodeVotesUrl(programId: string, seasonId: string, airDate: st
 /** 한 프로그램의 회차별 득표 전부 — 투표 화면의 "회차별 결과" 가 탭마다 한 번 부른다. */
 export function programVotesUrl(programId: string): string {
   return `${API_URL}/votes/${programId}`;
+}
+
+/**
+ * 게시판 API 의 뿌리. 브라우저(글쓰기·좋아요·댓글)가 부르는 주소라 클라이언트는 이 값을 prop
+ * 으로만 받는다 — 투표 주소와 같은 이유다.
+ */
+export function boardApiUrl(): string {
+  return `${API_URL}/board`;
+}
+
+/**
+ * 게시판 목록·글은 **빌드 뒤에도 바뀐다** — 누꼬에서 처음으로 빌드에 굽지 않는 데이터다. 그래서
+ * 아래 둘은 배포 ID 를 붙이지 않고, 페이지가 정한 시간(`revalidate`)마다 다시 읽는다. API 가
+ * 잠깐 죽어도 Vercel 이 들고 있던 페이지가 그대로 나간다(다시 그리기만 실패한다).
+ */
+export async function getBoardPosts(programId: string, revalidate: number): Promise<BoardPostPage> {
+  const response = await fetch(`${API_URL}/board/${programId}/posts`, { next: { revalidate } });
+  if (!response.ok) throw new Error(`게시판을 못 읽었습니다 (${response.status})`);
+  return response.json() as Promise<BoardPostPage>;
+}
+
+/** 글 하나. 없거나 지운 글이면 undefined — 페이지가 404 를 낸다. */
+export async function getBoardPost(postId: number, revalidate: number): Promise<BoardPost | undefined> {
+  const response = await fetch(`${API_URL}/board/posts/${postId}`, { next: { revalidate } });
+  if (response.status === 404) return undefined;
+  if (!response.ok) throw new Error(`글을 못 읽었습니다 (${response.status})`);
+  return response.json() as Promise<BoardPost>;
 }
 
 /**

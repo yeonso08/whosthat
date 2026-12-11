@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { AutoAds } from "@/components/ads";
+import { MessagesSquare } from "lucide-react";
 import { BackLink } from "@/components/back-link";
+import { CollectionLink } from "@/components/collection-link";
+import { ListPanel } from "@/components/list-card";
 import { JsonLd } from "@/components/json-ld";
 import { GroupHeading } from "@/components/page-heading";
 import { SeasonFeature } from "@/components/season-feature";
@@ -14,10 +17,12 @@ import {
   formatProgramSummary,
   getDictionary,
   isLocale,
+  localizeProgramShortName,
   programStrings,
 } from "@/lib/i18n";
 import { keepNumberWithUnit } from "@/lib/template";
-import { homeHref } from "@/lib/links";
+import { boardHref, homeHref } from "@/lib/links";
+import { DEFAULT_LOCALE } from "@/lib/locales";
 import { programTintBackground } from "@/lib/program-tint";
 import {
   breadcrumbSchema,
@@ -168,6 +173,20 @@ export default async function Page({
               {keepNumberWithUnit(strings.about)}
             </p>
           </header>
+
+          {/* 게시판으로 가는 줄. 게시판은 한국어 화면만 있다(투표·회차 글과 같다). */}
+          {lang === DEFAULT_LOCALE && (
+            <div className="gutter mt-6">
+              <ListPanel>
+                <CollectionLink
+                  href={boardHref(lang, program.id)}
+                  title={fill(dict.board.heading, { program: localizeProgramShortName(program.id, lang) })}
+                  summary={dict.board.entryLead}
+                  icon={<MessagesSquare className="size-[18px]" aria-hidden />}
+                />
+              </ListPanel>
+            </div>
+          )}
 
           {featured && (
             <div className="gutter mt-6">
