@@ -59,6 +59,8 @@
 - 로그인 확인은 Supabase JWKS, `app_metadata.provider` 가 `kakao`·`google`·`custom:naver` 인 것만(`app/auth.py` `require_member`).
 - **요청 하나에 SQL 한 문장**, 투표와 같은 데운 연결(`app/database.py` `run_visitor`).
 - 막는 것: 시간당 글 10·댓글 60, 전화번호 모양 차단, 남의 사진 붙이기 금지(본인 경로만), 자기 글 좋아요 금지, 차단된 사람은 쓰기·좋아요·신고 불가.
+- 관리(`app/routers/board_admin.py`, 2026-12-12): `GET /admin/board/reports?state=open|done`(같은 글·댓글의 신고는 한 줄) · `POST /admin/board/{posts|comments}/{id}/hide|unhide|dismiss`(내리면 그 신고는 처리로) · `GET /admin/board/members?q=`(닉네임 일부·사용자 id) · `PUT/DELETE /admin/board/members/{id}/ban` · `DELETE /admin/board/members/{id}`(탈퇴 — 로그인 계정을 지워 글·댓글·좋아요·신고가 줄줄이 지워지고, 그 사람 사진 폴더와 그 글에 달린 남의 댓글 사진까지 지운다). 누꼬를 다시 빌드하지 않는다.
+- **관리자 경로는 `.env` 의 `ADMIN_USER_IDS` 에 든 사용자만**(2026-12-12, PR #91) — 그전엔 유효한 Supabase 토큰이면 누구나 통과했는데, 이메일 가입·게시판 소셜 로그인이 같은 프로젝트에 열려 있어 아무나 `/admin` 을 부를 수 있었다. 비어 있으면 아무도 못 쓴다.
 - 알고 남긴 것: 조회수는 로그인 없이 올라가서 부풀릴 수 있다 — 인기 순위에 안 쓰므로 둔다.
 
 ### 사이트 — whosthat `feat/board-ui`
@@ -70,7 +72,12 @@
 - **로그인 상태는 한국어 화면 전체가 하나다** — `BoardAuthProvider` 가 레이아웃(`app/[lang]/layout.tsx`)에서 한국어 화면을 감싼다(상단 바의 로그인 때문). 그 대신 **supabase-js 는 로그인 흔적(localStorage `sb-…-auth-token`)이 있을 때만 받는다** — 로그인한 적 없는 방문자 대부분에게 무게를 싣지 않으려는 것이다(`board-auth.tsx` `hasAuthTrace`). 로그인 창의 버튼을 누를 때는 그때 받는다.
 - 파일: `components/board-{auth,list,post,write,sidebar,chips,write-button}.tsx` · `components/site-sections.tsx`(탭 바·상단 바 셋) · `components/header-account.tsx`(상단 바 로그인) · `lib/board.ts`(상수·시간 표기) · `lib/board-queries.ts` · `lib/links.ts`(`boardHref` 등·`termsHref`) · `lib/data.ts`(`getBoardPosts`·`getBoardPost`) · 사전 `board` 절.
 - 프로그램 화면의 게시판 줄은 **뺐다**(2026-12-12, 사용자 결정) — 탭 바·상단 바·칩 줄이 같은 입구다.
-- 광고(`AutoAds`)는 게시판에 아직 안 건다 — 관리자 신고·숨김이 생긴 뒤에.
+- 광고(`AutoAds`)는 게시판에 아직 안 건다 — 관리 화면이 운영에 오른 뒤에(BACKLOG 9).
+
+### 관리자 — nukko-admin `/board` (`feat/board-admin`, 2026-12-12)
+
+- 프로그램 목록 화면 오른쪽 위 `게시판 관리`. 위는 **신고**(처리 안 한 것 / 처리한 것) — 글·댓글마다 본문·사진·쓴 사람·사유·내용과 `내리기`(되살리기)·`신고 넘기기`·`쓴 사람 차단`. 아래는 **회원 찾기**(닉네임 일부·사용자 id) — `차단`·`탈퇴 처리`. 처리 절차는 [OPERATIONS](OPERATIONS.md) "게시판 신고·탈퇴".
+- 저장 대기 수(`반영 안 된 저장 N건`)를 올리지 않는다 — 게시판은 빌드에 굽지 않는다(`lib/api.ts` `countsAsSave`).
 
 ### 정책 문서
 
@@ -108,8 +115,9 @@ NUKKO_API_URL=http://127.0.0.1:8000 pnpm dev
 
 ## 배포 순서
 
-1. 남은 일을 끝낸다 — [BACKLOG](BACKLOG.md) "게시판".
+1. **관리자 잠금(nukko-admin-api PR #91, `main` 으로)을 먼저** — Supabase 대시보드 Authentication → Users 에서 관리자 계정 UID 를 보고, OCI `.env` 에 `ADMIN_USER_IDS=<UID>` 를 **넣은 뒤** 머지·`git pull`·재시작한다. 거꾸로 하면 관리자 화면이 403 으로 잠긴다. 관리자 화면에서 저장이 되는지 본다.
 2. API: PR #90 머지 → OCI 에서 `git pull` → `./venv/bin/python -c "import app.main"` → 재시작 → `curl https://api.nukko.net/board/i-am-solo/posts`.
-3. 사이트: `feat/board-ui` → dev → main PR. 약관·처리방침 시행일을 그날로.
-4. 네이버 검수 요청(로고 포함). 통과 전엔 네이버 로그인이 멤버만 된다.
-5. 배포 뒤 며칠 Vercel 함수 사용량(글 페이지 ISR)을 본다 — 팀 예산 $1.
+3. 관리자: nukko-admin `feat/board-admin` → main(Vercel 이 배포). `게시판 관리` 가 빈 목록으로 뜨는지 본다.
+4. 사이트: `feat/board-ui` → dev → main PR. 약관·처리방침 시행일을 그날로.
+5. 네이버 검수 요청(로고 포함). 통과 전엔 네이버 로그인이 멤버만 된다.
+6. 배포 뒤 며칠 Vercel 함수 사용량(글 페이지 ISR)을 본다 — 팀 예산 $1.

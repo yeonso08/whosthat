@@ -131,6 +131,7 @@ docs/ · marketing/        문서 — 아래 "문서"
 - **게시판 목록·글은 "전 페이지 정적" 의 유일한 예외다**(ISR) — 검색엔진·애드센스가 글을 HTML 로 받아야 한다. 다른 화면으로 넓히지 않는다.
 - **쓰기는 카카오·네이버·구글 로그인만** — API 가 `app_metadata.provider` 로 막는다(이메일 가입은 관리자 로그인 때문에 Supabase 에서 못 끈다). 카카오·네이버의 이름·사진은 화면에 내지 않고 닉네임만 낸다.
 - **지운 글은 30일, 운영자가 내린 글은 90일 뒤 완전히 지운다**(`nukko-admin-api/app/board_purge.py`) — 처리방침의 약속이라 기한을 바꾸면 `privacy.board3` 세 언어부터.
+- **API 관리자 경로(`/admin/*`)는 `ADMIN_USER_IDS` 에 든 사용자만 통과한다** — "로그인만 되면 관리자" 로 되돌리지 않는다(같은 Supabase 에 소셜 로그인이 열려 있다). 신고·탈퇴 처리 절차는 `OPERATIONS.md` "게시판 신고·탈퇴".
 - 키·시크릿은 Supabase 대시보드에만 둔다. 카카오 앱은 비즈 앱이어야 한다(Supabase 가 이메일 동의를 늘 요청 — 아니면 KOE205).
 
 ### 운영 — [`docs/OPERATIONS.md`](docs/OPERATIONS.md)
