@@ -1,5 +1,7 @@
 import { ArrowLeftRight, ArrowRight } from "lucide-react";
 import type { ReactNode } from "react";
+import { EpisodeRow } from "@/components/episode-row";
+import { ListPanel } from "@/components/list-card";
 import {
   currentLocale,
   fill,
@@ -17,12 +19,13 @@ import {
   type Episode,
   type EpisodeBlock,
   type PickRound,
+  type Season,
 } from "@/lib/types";
 
 type Props = {
+  season: Season;
   /** 방송 날짜순. 비어 있으면 부르지 않는다(`seasonEpisodes`). */
   episodes: Episode[];
-  cast: CastMember[];
   /** "33기 회차별 정리" — 기수 라벨이 언어·프로그램마다 달라서 페이지가 만든다. */
   heading: string;
 };
@@ -30,20 +33,26 @@ type Props = {
 type Members = Map<string, CastMember>;
 
 /**
- * 기수 회차별 정리. 나솔 정리 블로그처럼 방송 날짜마다 끊고, 짧은 문단 · 출연자가
- * 한 말 · 자기소개 · 그 회차의 선택 결과를 섞는다.
+ * 기수 화면의 회차별 정리 — 최종 선택 결과 한 판 + 회차 목록(최신부터). 회차의
+ * 본문은 회차 글 페이지에 있고, 줄은 그리로 간다(홈 "최근 방송" 과 같은 줄이다).
  *
- * 표·득표 막대로 그린 시안은 "게임 공략 같다", 문단만 이은 시안은 "소설책 같다" 로
- * 반려됐다(2026-11-05) — 블록을 섞는 지금 모양이 통과한 것이다.
+ * 2026-12-11 까지는 회차 본문을 여기에 통째로 펼쳤다. 같은 글이 기수 화면과 글
+ * 페이지에 두 번 실렸고(SEO 점검 2번), 기수 화면이 수천 px 길어져 최종회 다음 날
+ * 34기 화면에 들어온 1.1만 명 중 글 페이지로 간 사람이 24명이었다(HISTORY §69).
+ * 최종 선택만 남기는 건 기수를 찾아온 사람이 제일 먼저 묻는 결과라서다 — 목록만
+ * 두면 기수 화면이 다시 가명·직업·핸들뿐이 된다.
  */
-export async function SeasonEpisodes({ episodes, cast, heading }: Props) {
+export async function SeasonEpisodes({ season, episodes, heading }: Props) {
   const locale = await currentLocale();
   const dict = getDictionary(locale);
   const first = episodes[0];
   const last = episodes[episodes.length - 1];
+  const finalPicks = episodes
+    .flatMap((episode) => episode.blocks)
+    .find((block) => block.kind === "picks" && block.round?.isFinal);
 
   return (
-    <article className="gutter mt-12 max-w-[720px] lg:mt-16">
+    <section className="gutter mt-12 max-w-[720px] lg:mt-16">
       <h2 className="text-[20px] font-bold tracking-[-0.02em] lg:text-[22px]">{heading}</h2>
       {first && last && first !== last && (
         <p className="mt-2 text-[13px] text-muted-foreground">
@@ -54,30 +63,23 @@ export async function SeasonEpisodes({ episodes, cast, heading }: Props) {
         </p>
       )}
 
-      {/* 방송 순서가 실제 순서라 세로 선으로 잇는다. */}
-      <ol className="mt-8 border-l border-border">
-        {episodes.map((episode) => (
-          <li key={episode.id} className="relative pb-12 pl-6 last:pb-2 lg:pl-8">
-            <span className="absolute top-[7px] -left-[5px] size-[9px] rounded-full bg-foreground" />
-            <p className="font-lat text-[12px] font-semibold text-muted-foreground">
-              {fill(dict.season.episodeAired, {
-                date: formatEpisodeDate(episode.airDate, locale),
-              })}
-            </p>
-            <h3 className="mt-1 text-[18px] leading-[1.35] font-bold tracking-[-0.02em] break-keep">
-              {episode.title}
-            </h3>
-            <div className="mt-4">
-              <EpisodeBlocks blocks={episode.blocks} cast={cast} />
-            </div>
-          </li>
+      {/* 글 페이지의 최종 선택 판 그대로다 — 이름은 같은 화면 위 카드로 간다. */}
+      {finalPicks && (
+        <div className="mt-6">
+          <EpisodeBlocks blocks={[finalPicks]} cast={season.cast} />
+        </div>
+      )}
+
+      <ListPanel className="mt-6">
+        {[...episodes].reverse().map((episode) => (
+          <EpisodeRow key={episode.id} season={season} episode={episode} hideSeason />
         ))}
-      </ol>
+      </ListPanel>
 
       <p className="mt-6 text-[12px] leading-[1.7] text-muted-foreground">
         {dict.season.episodesSource}
       </p>
-    </article>
+    </section>
   );
 }
 
