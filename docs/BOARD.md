@@ -101,11 +101,13 @@
 ## 로컬에서 돌리기
 
 ```bash
-# whosthat 에서 — 로컬 API(옆 폴더 nukko-admin-api, 8000)를 같이 켜고 그쪽을 본다(scripts/dev.mjs)
+# API — nukko-admin-api, feat/board-api 브랜치. .env 는 서울(아래)
+./venv/bin/uvicorn app.main:app --port 8000
+# 사이트 — whosthat
 pnpm dev
 ```
 
-- **개발과 빌드의 API 가 갈라져 있다**(2026-12-12): `pnpm dev` 는 `.env.development`(저장소에 있다)의 로컬 API, 로컬 `pnpm build` 는 `.env.production.local`(이 컴퓨터에만)의 운영 API, Vercel 은 프로젝트 환경변수. 게시판 경로는 nukko-admin-api 가 `feat/board-api` 브랜치일 때만 있다. 관리자(nukko-admin)도 `pnpm dev` 가 같은 방식이다.
+- **개발과 빌드의 API 가 갈라져 있다**(2026-12-12, 이 컴퓨터의 파일 — git 에 안 올린다): `.env` 는 로컬 API(`pnpm dev`), `.env.production` 은 운영 API(`pnpm build`, `.env` 를 덮어쓴다). Vercel 은 프로젝트 환경변수. 관리자(nukko-admin)도 같다. 게시판 경로는 nukko-admin-api 가 `feat/board-api` 브랜치일 때만 있다.
 
 - 운영 API 에는 아직 `/board` 가 없어서 **로컬 API 를 띄워야** 게시판이 뜬다(DB 는 운영 서울 DB 를 그대로 쓴다 — 표는 이미 있다).
 - **다른 컴퓨터의 `nukko-admin-api/.env` 는 아직 뭄바이일 수 있다** — `DATABASE_URL`(`postgresql+asyncpg://postgres.zxvibhpdpuswzsgaeijk:…@aws-1-ap-northeast-2.pooler.supabase.com:5432/postgres`)·`SUPABASE_URL=https://zxvibhpdpuswzsgaeijk.supabase.co`·`SUPABASE_SECRET_KEY`(서울 `sb_secret_…`, 대시보드 Settings → API Keys)로 바꾼다. 관리자 `nukko-admin/.env.local` 도 서울 URL·publishable 키로.

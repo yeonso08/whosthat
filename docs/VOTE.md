@@ -442,7 +442,7 @@ curl -s -D - -o /dev/null -H "Origin: https://www.nukko.net" https://api.nukko.n
 - **표를 지우려면** — Supabase SQL 로 `delete from episode_votes where …`. 관리자 화면에는 기능이 없다. 사이트 반영은 필요 없다(브라우저가 바로 읽는다).
 - **새 프로그램에 투표를 걸려면** — `lib/vote.ts` 의 `VOTE_PROGRAMS` 에 id 를 더한다. 회차 글이 있고 솔로남·솔로녀 여럿이 나오는 프로그램이어야 한다.
 - **마감 시각을 바꾸려면** — API `_closes_at` 과 사이트 `voteClosesAt` 둘 다. 처리방침은 그대로다.
-- **로컬에서 시험하려면** — 로컬 Postgres + 로컬 API 를 띄우고 `pnpm dev`(`.env.development` 가 로컬 API 를 본다). 로컬 빌드용 `.env.production.local` 은 운영 API 를 가리킨다. CORS 기본값에 `http://localhost:3000` 이 들어 있다.
+- **로컬에서 시험하려면** — 로컬 Postgres + 로컬 API 를 띄우고 `pnpm dev`(`.env` 가 로컬 API 를 본다). 로컬 빌드용 `.env.production` 은 운영 API 를 가리킨다. CORS 기본값에 `http://localhost:3000` 이 들어 있다.
 
 ---
 

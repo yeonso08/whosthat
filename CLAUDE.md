@@ -7,7 +7,7 @@
 ## 명령어
 
 ```bash
-pnpm dev      # 개발 서버 (3000) — 로컬 API(../nukko-admin-api, 8000)를 같이 켜고 그쪽을 본다
+pnpm dev      # 개발 서버 (3000) — `.env` 의 로컬 API(8000)를 본다. API 는 nukko-admin-api 에서 따로 켠다
 pnpm build    # 프로덕션 빌드 — 기수 페이지를 전부 SSG로 뽑는다
 pnpm lint
 pnpm typecheck   # tsc --noEmit — 빌드보다 빠르게 타입만 본다
