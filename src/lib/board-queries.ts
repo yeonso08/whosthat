@@ -61,7 +61,7 @@ export function boardListQuery(api: string, programId: string | null, sort: Boar
   });
 }
 
-/** 글 하나. 서버가 그린 것(캐시라 몇 분 늦을 수 있다)을 받고 곧바로 새로 읽는다(`initialDataUpdatedAt: 0`). */
+/** 글 하나. 서버가 요청 때 그린 것을 받고, 댓글·좋아요를 바꾸면 다시 읽는다. */
 export function boardPostQuery(api: string, postId: number) {
   return queryOptions({
     queryKey: [BOARD_QUERY_ROOT, "post", postId],

@@ -65,10 +65,9 @@
 
 ### 사이트 — whosthat `feat/board-ui`
 
-- 경로: `/ko/board`(게시판 홈 — `전체` + 프로그램 칩, `revalidate=60`) · `/ko/<program>/board`(목록, `revalidate=60`, 위에 같은 칩 줄) · `/ko/<program>/board/<postId>`(글, `revalidate=300`, `generateStaticParams` 는 `[]` — 첫 요청 때 그린다) · `/ko/<program>/board/write`(`?edit=` 수정, noindex). 글 주소가 다른 프로그램이면 맞는 주소로 308.
-- **쓴 사람은 바로 본다**(2026-12-12): 목록(60초)·글(300초)은 Vercel 이 들고 있는 페이지라, 글·댓글을 쓰거나 고치거나 지우면 서버 액션 `refreshBoard`(`lib/board-actions.ts`)가 `updateTag` 로 목록 전부와 그 글의 캐시를 비운다. 없을 때는 쓴 글이 1분쯤 목록에 안 보였다. 좋아요는 비우지 않는다. 
-- **보는 사람에게는 실시간이다**(2026-12-12): 목록 첫 쪽과 글은 서버가 그린(캐시라 묵었을 수 있는) 것을 먼저 보여 주고 브라우저가 곧바로 API 에서 새로 읽는다(`initialDataUpdatedAt: 0`). 서버 캐시는 검색엔진이 읽는 HTML 과 첫 그림용이다. 목록·글을 열 때마다 API 를 한 번 부른다 — OCI 서버가 받는다(Vercel 함수가 아니다). 오른쪽 사이드바 인기글만 서버 캐시 그대로다.
-- **글 페이지는 서버가 그린다** — "전 페이지 정적" 의 첫 예외([ARCHITECTURE](ARCHITECTURE.md)). API 가 죽어도 캐시해 둔 페이지는 뜬다. 좋아요·내 상태·로그인처럼 사람마다 다른 것만 브라우저가 TanStack Query 로 읽는다(`lib/board-queries.ts`).
+- 경로: `/ko/board`(게시판 홈 — `전체` + 프로그램 칩) · `/ko/<program>/board`(목록, 위에 같은 칩 줄) · `/ko/<program>/board/<postId>`(글) — 셋 다 요청마다 그린다 · `/ko/<program>/board/write`(`?edit=` 수정, noindex). 글 주소가 다른 프로그램이면 맞는 주소로 308.
+- **요청마다 서버가 그린다**(2026-12-12, 사용자 결정): `dynamic = "force-dynamic"` + 게시판 fetch `no-store` — 다른 커뮤니티처럼 새로고침하면 방금 쓴 글이 보인다. 처음엔 Vercel 이 목록 60초·글 300초 들고 있던 페이지(ISR)라 쓴 글이 늦게 보였다. 한 번 보는 데 Vercel 함수 한 번 + API 호출 한두 번이다.
+- **글 페이지는 서버가 그린다** — "전 페이지 정적" 의 첫 예외([ARCHITECTURE](ARCHITECTURE.md)). 캐시가 없어 API 가 죽으면 게시판 화면만 에러다. 좋아요·내 상태·로그인처럼 사람마다 다른 것만 브라우저가 TanStack Query 로 읽는다(`lib/board-queries.ts`).
 - 색인: `lib/seo.ts` — 글은 본문 + 보이는 댓글이 200자 이상이면 색인, 게시판 목록은 글 5개 이상이면 색인. 나머지는 `noindex, follow`.
 - 로그인: `lib/supabase.ts`(공개 URL·publishable 키가 코드에 박혀 있다 — 공개 값), PKCE, 세션은 localStorage. `components/board-auth.tsx` 가 로그인 창·닉네임 창.
 - **로그인 상태는 한국어 화면 전체가 하나다** — `BoardAuthProvider` 가 레이아웃(`app/[lang]/layout.tsx`)에서 한국어 화면을 감싼다(상단 바의 로그인 때문). 그 대신 **supabase-js 는 로그인 흔적(localStorage `sb-…-auth-token`)이 있을 때만 받는다** — 로그인한 적 없는 방문자 대부분에게 무게를 싣지 않으려는 것이다(`board-auth.tsx` `hasAuthTrace`). 로그인 창의 버튼을 누를 때는 그때 받는다.
@@ -124,4 +123,4 @@ pnpm dev
 3. 관리자: nukko-admin `feat/board-admin` → main(Vercel 이 배포). `게시판 관리` 가 빈 목록으로 뜨는지 본다.
 4. 사이트: `feat/board-ui` → dev → main PR. 약관·처리방침 시행일을 그날로.
 5. 네이버 검수 요청(로고 포함). 통과 전엔 네이버 로그인이 멤버만 된다.
-6. 배포 뒤 며칠 Vercel 함수 사용량(글 페이지 ISR)을 본다 — 팀 예산 $1.
+6. 배포 뒤 며칠 Vercel 함수 사용량(글 페이지)을 본다 — Pro 포함 사용량을 넘으면 추가 요금 상한($1)에서 배포가 멈춘다.

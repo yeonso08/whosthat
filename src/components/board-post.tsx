@@ -35,7 +35,6 @@ import {
   setLike,
   uploadImage,
 } from "@/lib/board-queries";
-import { refreshBoard } from "@/lib/board-actions";
 import { boardHref, boardWriteHref } from "@/lib/links";
 import type { Locale } from "@/lib/locales";
 import { fill } from "@/lib/template";
@@ -63,12 +62,7 @@ export function BoardPostView({ api, locale, strings, initialPost }: Props) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { token, requireMember } = useBoardAuth();
-  const post = useQuery({
-    ...boardPostQuery(api, initialPost.id),
-    // 서버가 그린 글(최대 5분 묵은 것)을 먼저 보여 주고 곧바로 새로 읽는다 — 댓글·좋아요가 실시간이다.
-    initialData: initialPost,
-    initialDataUpdatedAt: 0,
-  }).data;
+  const post = useQuery({ ...boardPostQuery(api, initialPost.id), initialData: initialPost }).data;
   const mine = useQuery(boardMyStateQuery(api, post.id, token)).data;
   const [replyTo, setReplyTo] = useState<BoardComment>();
   const [reportTarget, setReportTarget] = useState<ReportTarget>();
@@ -112,7 +106,6 @@ export function BoardPostView({ api, locale, strings, initialPost }: Props) {
     if (!token || !window.confirm(strings.deletePost)) return;
     try {
       await deletePost(api, token, post.id);
-      await refreshBoard(post.id);
       await refresh();
       router.replace(boardHref(locale, post.programId));
     } catch (failure) {
@@ -124,7 +117,6 @@ export function BoardPostView({ api, locale, strings, initialPost }: Props) {
     if (!token || !window.confirm(strings.deleteComment)) return;
     try {
       await deleteComment(api, token, id);
-      await refreshBoard(post.id);
       await refresh();
     } catch (failure) {
       say(errorText(failure, strings));
@@ -427,7 +419,6 @@ function CommentComposer({
       });
       setBody("");
       setImage(undefined);
-      await refreshBoard(postId);
       await onPosted();
     } catch (failure) {
       onError(failure);

@@ -66,37 +66,24 @@ export function boardApiUrl(): string {
   return `${API_URL}/board`;
 }
 
-/** 게시판 목록 전부(프로그램별·전체, 최신·인기)의 캐시 표. 쓴 사람이 비운다(`lib/board-actions.ts`). */
-export const BOARD_LISTS_TAG = "board-lists";
-
-export function boardPostTag(postId: number): string {
-  return `board-post-${postId}`;
-}
-
 /**
- * 게시판 목록·글은 **빌드 뒤에도 바뀐다** — 누꼬에서 처음으로 빌드에 굽지 않는 데이터다. 그래서
- * 아래 둘은 배포 ID 를 붙이지 않고, 페이지가 정한 시간(`revalidate`)마다 다시 읽는다. API 가
- * 잠깐 죽어도 Vercel 이 들고 있던 페이지가 그대로 나간다(다시 그리기만 실패한다).
+ * 게시판 목록·글은 **요청마다 API 에서 새로 읽는다**(2026-12-12, 사용자 결정 — 다른 커뮤니티처럼
+ * 새로고침하면 바로 보이게). 누꼬에서 유일하게 빌드에 굽지 않고 캐시도 하지 않는 데이터다.
  */
 export async function getBoardPosts(
   /** `null` 이면 모든 게시판의 글이 섞인다 — 게시판 홈(`/ko/board`)의 `전체`. */
   programId: string | null,
-  revalidate: number,
   sort: BoardSort = "latest",
 ): Promise<BoardPostPage> {
   const list = programId === null ? "posts" : `${programId}/posts`;
-  const response = await fetch(`${API_URL}/board/${list}?sort=${sort}`, {
-    next: { revalidate, tags: [BOARD_LISTS_TAG] },
-  });
+  const response = await fetch(`${API_URL}/board/${list}?sort=${sort}`, { cache: "no-store" });
   if (!response.ok) throw new Error(`게시판을 못 읽었습니다 (${response.status})`);
   return response.json() as Promise<BoardPostPage>;
 }
 
 /** 글 하나. 없거나 지운 글이면 undefined — 페이지가 404 를 낸다. */
-export async function getBoardPost(postId: number, revalidate: number): Promise<BoardPost | undefined> {
-  const response = await fetch(`${API_URL}/board/posts/${postId}`, {
-    next: { revalidate, tags: [boardPostTag(postId)] },
-  });
+export async function getBoardPost(postId: number): Promise<BoardPost | undefined> {
+  const response = await fetch(`${API_URL}/board/posts/${postId}`, { cache: "no-store" });
   if (response.status === 404) return undefined;
   if (!response.ok) throw new Error(`글을 못 읽었습니다 (${response.status})`);
   return response.json() as Promise<BoardPost>;

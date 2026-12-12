@@ -13,19 +13,12 @@ import { DEFAULT_LOCALE } from "@/lib/locales";
 import { isBoardIndexable, openGraphBase } from "@/lib/seo";
 
 /**
- * 목록을 다시 그리는 간격(초). 새 글이 이만큼 늦게 서버 HTML 에 오른다 — 사람이 보는 화면은
- * 탭·더 보기부터 브라우저가 API 를 바로 부르니, 늦는 건 첫 화면과 검색엔진뿐이다.
+ * 요청마다 서버가 그린다 — 새로고침하면 방금 쓴 글이 바로 보인다(2026-12-12, 사용자 결정. 그전엔
+ * 몇십 초~몇 분 들고 있던 페이지라 쓴 글이 늦게 보였다). `lib/data.ts` 의 게시판 fetch 도 `no-store`.
  */
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
-/**
- * 프로그램 게시판 — **한국어 화면만 있다**(글이 한국어다, 투표와 같다). 빌드 때 프로그램마다
- * 한 장 굽고, 그 뒤로는 `revalidate` 마다 Vercel 이 다시 그린다(`docs/BOARD.md`).
- */
-export async function generateStaticParams({ params }: { params: { lang: string } }) {
-  if (params.lang !== DEFAULT_LOCALE) return [];
-  return (await getPrograms()).map((program) => ({ program: program.id }));
-}
+// 프로그램 게시판 — **한국어 화면만 있다**(글이 한국어다, 투표와 같다). `docs/BOARD.md`.
 
 export async function generateMetadata({
   params,
@@ -35,7 +28,7 @@ export async function generateMetadata({
 
   const dict = getDictionary(lang).board;
   const name = localizeProgramShortName(programId, lang);
-  const page = await getBoardPosts(programId, revalidate);
+  const page = await getBoardPosts(programId);
   const title = fill(dict.metaTitle, { program: name });
   const description = fill(dict.description, { program: name });
   const url = boardHref(lang, programId);
@@ -57,8 +50,8 @@ export default async function Page({ params }: PageProps<"/[lang]/[program]/boar
   const dict = getDictionary(lang);
   const programName = localizeProgramShortName(programId, lang);
   const [initialLatest, popular, programs] = await Promise.all([
-    getBoardPosts(programId, revalidate),
-    getBoardPosts(programId, revalidate, "popular"),
+    getBoardPosts(programId),
+    getBoardPosts(programId, "popular"),
     getPrograms().then((all) => boardPrograms(all, lang)),
   ]);
 

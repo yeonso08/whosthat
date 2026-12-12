@@ -11,21 +11,16 @@ import { DEFAULT_LOCALE } from "@/lib/locales";
 import { boardPostDescription, isBoardPostIndexable, openGraphBase } from "@/lib/seo";
 
 /**
- * 글 페이지를 다시 그리는 간격(초). 사람이 보는 화면은 열자마자 브라우저가 글·댓글을 새로
- * 읽으니, 이 값은 검색엔진·애드센스 로봇이 받는 HTML 이 얼마나 늦어도 되는지다.
+ * 요청마다 서버가 그린다 — 새로고침하면 방금 쓴 글이 바로 보인다(2026-12-12, 사용자 결정. 그전엔
+ * 몇십 초~몇 분 들고 있던 페이지라 쓴 글이 늦게 보였다). `lib/data.ts` 의 게시판 fetch 도 `no-store`.
  */
-export const revalidate = 300;
-
-/** 빌드 때는 한 장도 굽지 않는다 — 처음 열린 때 그리고 캐시한다(글은 빌드 뒤에 생긴다). */
-export function generateStaticParams() {
-  return [];
-}
+export const dynamic = "force-dynamic";
 
 async function load(params: PageProps<"/[lang]/[program]/board/[postId]">["params"]) {
   const { lang, program: programId, postId } = await params;
   const id = Number(postId);
   if (!isLocale(lang) || lang !== DEFAULT_LOCALE || !Number.isInteger(id) || id <= 0) return undefined;
-  const post = await getBoardPost(id, revalidate);
+  const post = await getBoardPost(id);
   if (!post) return undefined;
   return { lang, programId, post };
 }
@@ -69,7 +64,7 @@ export default async function Page({ params }: PageProps<"/[lang]/[program]/boar
   const programName = localizeProgramShortName(programId, lang);
   const [program, popular, programs] = await Promise.all([
     getProgram(programId),
-    getBoardPosts(programId, revalidate, "popular"),
+    getBoardPosts(programId, "popular"),
     getPrograms().then((all) => boardPrograms(all, lang)),
   ]);
 

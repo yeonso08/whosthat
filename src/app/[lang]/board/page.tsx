@@ -11,8 +11,11 @@ import { boardHomeHref } from "@/lib/links";
 import { DEFAULT_LOCALE } from "@/lib/locales";
 import { isBoardIndexable, openGraphBase } from "@/lib/seo";
 
-/** 프로그램 게시판과 같은 간격이다(`[program]/board/page.tsx`). */
-export const revalidate = 60;
+/**
+ * 요청마다 서버가 그린다 — 새로고침하면 방금 쓴 글이 바로 보인다(2026-12-12, 사용자 결정. 그전엔
+ * 몇십 초~몇 분 들고 있던 페이지라 쓴 글이 늦게 보였다). `lib/data.ts` 의 게시판 fetch 도 `no-store`.
+ */
+export const dynamic = "force-dynamic";
 
 /**
  * 게시판 홈 — 아래 탭 바·상단 바의 `게시판` 이 여는 곳(2026-12-11 결정, `docs/BOARD.md` "입구").
@@ -24,7 +27,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/board">): 
   if (lang !== DEFAULT_LOCALE) return {};
 
   const dict = getDictionary(lang).board;
-  const page = await getBoardPosts(null, revalidate);
+  const page = await getBoardPosts(null);
   const url = boardHomeHref(lang);
   return {
     title: { absolute: dict.homeMetaTitle },
@@ -41,8 +44,8 @@ export default async function Page({ params }: PageProps<"/[lang]/board">) {
 
   const dict = getDictionary(lang);
   const [initialLatest, popular, programs] = await Promise.all([
-    getBoardPosts(null, revalidate),
-    getBoardPosts(null, revalidate, "popular"),
+    getBoardPosts(null),
+    getBoardPosts(null, "popular"),
     getPrograms().then((all) => boardPrograms(all, lang)),
   ]);
 
