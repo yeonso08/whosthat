@@ -35,8 +35,8 @@ const WRITE_GAP = 14;
 const THUMB_SIZE = 88;
 
 /**
- * 게시판 목록. 첫 화면(최신 1쪽)은 서버가 그린 것을 그대로 받고, 탭을 바꾸거나 "더 보기" 를
- * 누를 때부터 브라우저가 API 를 부른다.
+ * 게시판 목록. 첫 화면(최신 1쪽)은 서버가 그린 것을 먼저 보여 주고(검색엔진도 이걸 읽는다)
+ * 브라우저가 곧바로 API 에서 새로 읽는다. 탭을 바꾸거나 "더 보기" 도 브라우저가 부른다.
  */
 export function BoardList({ api, programId, programs, locale, strings, initialLatest }: Props) {
   const [sort, setSort] = useState<BoardSort>("latest");
@@ -44,8 +44,10 @@ export function BoardList({ api, programId, programs, locale, strings, initialLa
 
   const query = useInfiniteQuery({
     ...boardListQuery(api, programId, sort),
+    // 서버가 그린 첫 쪽은 Vercel 이 최대 1분 들고 있던 것이다. 그걸 먼저 보여 주고 곧바로 API 에서
+    // 새로 읽는다(updatedAt 0 = 처음부터 오래된 것으로 본다) — 보는 사람에게는 실시간이다.
     ...(sort === "latest"
-      ? { initialData: { pages: [initialLatest], pageParams: [1] } }
+      ? { initialData: { pages: [initialLatest], pageParams: [1] }, initialDataUpdatedAt: 0 }
       : {}),
   });
   const posts = query.data?.pages.flatMap((page) => page.items) ?? [];

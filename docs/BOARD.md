@@ -66,7 +66,8 @@
 ### 사이트 — whosthat `feat/board-ui`
 
 - 경로: `/ko/board`(게시판 홈 — `전체` + 프로그램 칩, `revalidate=60`) · `/ko/<program>/board`(목록, `revalidate=60`, 위에 같은 칩 줄) · `/ko/<program>/board/<postId>`(글, `revalidate=300`, `generateStaticParams` 는 `[]` — 첫 요청 때 그린다) · `/ko/<program>/board/write`(`?edit=` 수정, noindex). 글 주소가 다른 프로그램이면 맞는 주소로 308.
-- **쓴 사람은 바로 본다**(2026-12-12): 목록(60초)·글(300초)은 Vercel 이 들고 있는 페이지라, 글·댓글을 쓰거나 고치거나 지우면 서버 액션 `refreshBoard`(`lib/board-actions.ts`)가 `updateTag` 로 목록 전부와 그 글의 캐시를 비운다. 없을 때는 쓴 글이 1분쯤 목록에 안 보였다. 좋아요는 비우지 않는다. 남이 쓴 글은 지금처럼 1분 안에 보인다.
+- **쓴 사람은 바로 본다**(2026-12-12): 목록(60초)·글(300초)은 Vercel 이 들고 있는 페이지라, 글·댓글을 쓰거나 고치거나 지우면 서버 액션 `refreshBoard`(`lib/board-actions.ts`)가 `updateTag` 로 목록 전부와 그 글의 캐시를 비운다. 없을 때는 쓴 글이 1분쯤 목록에 안 보였다. 좋아요는 비우지 않는다. 
+- **보는 사람에게는 실시간이다**(2026-12-12): 목록 첫 쪽과 글은 서버가 그린(캐시라 묵었을 수 있는) 것을 먼저 보여 주고 브라우저가 곧바로 API 에서 새로 읽는다(`initialDataUpdatedAt: 0`). 서버 캐시는 검색엔진이 읽는 HTML 과 첫 그림용이다. 목록·글을 열 때마다 API 를 한 번 부른다 — OCI 서버가 받는다(Vercel 함수가 아니다). 오른쪽 사이드바 인기글만 서버 캐시 그대로다.
 - **글 페이지는 서버가 그린다** — "전 페이지 정적" 의 첫 예외([ARCHITECTURE](ARCHITECTURE.md)). API 가 죽어도 캐시해 둔 페이지는 뜬다. 좋아요·내 상태·로그인처럼 사람마다 다른 것만 브라우저가 TanStack Query 로 읽는다(`lib/board-queries.ts`).
 - 색인: `lib/seo.ts` — 글은 본문 + 보이는 댓글이 200자 이상이면 색인, 게시판 목록은 글 5개 이상이면 색인. 나머지는 `noindex, follow`.
 - 로그인: `lib/supabase.ts`(공개 URL·publishable 키가 코드에 박혀 있다 — 공개 값), PKCE, 세션은 localStorage. `components/board-auth.tsx` 가 로그인 창·닉네임 창.

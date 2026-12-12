@@ -63,7 +63,12 @@ export function BoardPostView({ api, locale, strings, initialPost }: Props) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { token, requireMember } = useBoardAuth();
-  const post = useQuery({ ...boardPostQuery(api, initialPost.id), initialData: initialPost }).data;
+  const post = useQuery({
+    ...boardPostQuery(api, initialPost.id),
+    // 서버가 그린 글(최대 5분 묵은 것)을 먼저 보여 주고 곧바로 새로 읽는다 — 댓글·좋아요가 실시간이다.
+    initialData: initialPost,
+    initialDataUpdatedAt: 0,
+  }).data;
   const mine = useQuery(boardMyStateQuery(api, post.id, token)).data;
   const [replyTo, setReplyTo] = useState<BoardComment>();
   const [reportTarget, setReportTarget] = useState<ReportTarget>();
