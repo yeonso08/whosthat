@@ -156,7 +156,7 @@
     "deletePost": "Delete this post? This cannot be undone.",
     "deleteComment": "Delete this comment?",
     "reportTitle": "Report",
-    "reportLead": "The operator reviews it and removes it if it breaks the board rules.",
+    "reportLead": "The operator reviews it and removes it if it breaks the terms of use.",
     "reportReasons": {
       "abuse": "Abuse or insults",
       "privacy": "Personal information (contacts, identity)",
@@ -197,12 +197,6 @@
     "banned": "This account can no longer use the board.",
     "popularHeading": "Popular this week",
     "popularNone": "No popular posts yet.",
-    "rulesHeading": "Board rules",
-    "rules": [
-      "Talk about what aired on the show.",
-      "Do not post cast members' contacts, addresses, workplaces or private accounts.",
-      "Report abuse, insults and ads. The operator reviews and removes them."
-    ],
     "login": "Sign in",
     "loginHint": "Sign in to write posts and comments."
   },

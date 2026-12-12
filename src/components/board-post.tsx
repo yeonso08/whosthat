@@ -35,6 +35,7 @@ import {
   setLike,
   uploadImage,
 } from "@/lib/board-queries";
+import { refreshBoard } from "@/lib/board-actions";
 import { boardHref, boardWriteHref } from "@/lib/links";
 import type { Locale } from "@/lib/locales";
 import { fill } from "@/lib/template";
@@ -106,6 +107,7 @@ export function BoardPostView({ api, locale, strings, initialPost }: Props) {
     if (!token || !window.confirm(strings.deletePost)) return;
     try {
       await deletePost(api, token, post.id);
+      await refreshBoard(post.id);
       await refresh();
       router.replace(boardHref(locale, post.programId));
     } catch (failure) {
@@ -117,6 +119,7 @@ export function BoardPostView({ api, locale, strings, initialPost }: Props) {
     if (!token || !window.confirm(strings.deleteComment)) return;
     try {
       await deleteComment(api, token, id);
+      await refreshBoard(post.id);
       await refresh();
     } catch (failure) {
       say(errorText(failure, strings));
@@ -419,6 +422,7 @@ function CommentComposer({
       });
       setBody("");
       setImage(undefined);
+      await refreshBoard(postId);
       await onPosted();
     } catch (failure) {
       onError(failure);

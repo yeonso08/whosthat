@@ -18,6 +18,7 @@ import {
   updatePost,
   uploadImage,
 } from "@/lib/board-queries";
+import { refreshBoard } from "@/lib/board-actions";
 import { boardPostHref } from "@/lib/links";
 import type { Locale } from "@/lib/locales";
 import { fill } from "@/lib/template";
@@ -97,6 +98,7 @@ export function BoardWrite({ api, programId, locale, strings }: Props) {
     try {
       const id = editId ?? (await createPost(api, token, programId, input)).id;
       if (editId !== undefined) await updatePost(api, token, editId, input);
+      await refreshBoard(id);
       await queryClient.invalidateQueries({ queryKey: [BOARD_QUERY_ROOT] });
       router.replace(boardPostHref(locale, programId, id));
     } catch (failure) {

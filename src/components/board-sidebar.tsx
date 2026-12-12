@@ -23,12 +23,12 @@ type Props = {
   popular: BoardPostSummary[];
 };
 
-/** 사이드바 인기글 수. 사이드바 한 화면에 규칙까지 들어가는 데서 멈춘다. */
+/** 사이드바 인기글 수. */
 const POPULAR_COUNT = 5;
 
 /**
- * 넓은 화면의 오른쪽 단 — 게시판 카드(포스터·이름·글쓰기·로그인), 이번 주 인기글, 게시판
- * 규칙. **휴대폰에는 없다**: 휴대폰은 떠 있는 글쓰기 버튼과 인기 탭이 같은 일을 한다.
+ * 넓은 화면의 오른쪽 단 — 게시판 카드(포스터·이름·글쓰기·로그인), 이번 주 인기글. 게시판 규칙
+ * 판은 뺐다(2026-12-12, 사용자 결정 — 규칙은 이용약관에 있다). **휴대폰에는 없다**: 휴대폰은 떠 있는 글쓰기 버튼과 인기 탭이 같은 일을 한다.
  * 넓은 화면에 휴대폰 화면을 가운데 세워 두면 "모바일을 늘린 것" 으로 반려됐다(2026-12-11).
  */
 export function BoardSidebar({ programId, heading, programs, posterUrl, locale, strings, popular }: Props) {
@@ -114,17 +114,6 @@ export function BoardSidebar({ programId, heading, programs, posterUrl, locale, 
         )}
       </section>
 
-      <section className="mt-4 rounded-2xl bg-card p-5 shadow-soft">
-        <h2 className="text-[15px] font-bold tracking-[-0.02em]">{strings.rulesHeading}</h2>
-        <ul className="mt-2.5 grid gap-2 text-[13px] leading-[1.6] break-keep text-muted-foreground">
-          {strings.rules.map((rule) => (
-            <li key={rule} className="flex gap-2">
-              <span aria-hidden>·</span>
-              {rule}
-            </li>
-          ))}
-        </ul>
-      </section>
     </aside>
   );
 }
